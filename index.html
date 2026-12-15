@@ -459,75 +459,7 @@
       </form>
     </div>
 
-    <!-- 7. Modal Ajouter / Éditer Séance de Sport -->
-    <div id="modal-workout" class="modal-box hidden bento-card w-full max-w-lg p-6 bg-[#141418] border-[#2C2C32] animate-pop my-auto max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h3 id="modal-workout-title" class="text-lg font-semibold text-white">Éditer une séance de sport</h3>
-          <p class="text-xs text-zinc-400">Personnalise le jour, l'horaire, la durée et tes exercices</p>
-        </div>
-        <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10">✕</button>
-      </div>
-      <form onsubmit="saveWorkoutModal(event)" class="space-y-4">
-        <input type="hidden" id="input-workout-id">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Titre de la séance</label>
-            <input type="text" id="input-workout-title" required placeholder="Ex: Haut du corps · Poussée" class="w-full bg-[#0C0C0E] border border-[#27272D] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Jour</label>
-          <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Heure</label>
-            <input type="time" id="input-workout-time" value="18:30" class="w-full bg-[#0C0C0E] border border-[#27272D] rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Durée</label>
-            <input type="text" id="input-workout-duration" value="45 min" class="w-full bg-[#0C0C0E] border border-[#27272D] rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Intensité</label>
-            <select id="input-workout-intensity" class="w-full bg-[#0C0C0E] border border-[#27272D] rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-              <option value="Modérée">Modérée</option>
-              <option value="Soutenue">Soutenue</option>
-              <option value="Haute">Haute</option>
-              <option value="Récupération">Récupération</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 gap-3">
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Statut de la séance</label>
-            <select id="input-workout-status" class="w-full bg-[#0C0C0E] border border-[#27272D] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-              <option value="Prévu">Prévu</option>
-              <option value="Fait">Fait</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1.5">Exercices, séries & répétitions</label>
-          <textarea id="input-workout-notes" rows="3" placeholder="Ex: Développé couché 4x8, élévations latérales 4x15, dips..." class="w-full bg-[#0C0C0E] border border-[#27272D] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <input type="checkbox" id="input-workout-sync-task" checked class="w-4 h-4 rounded bg-[#0C0C0E] border-[#27272D] text-sky-400">
-          <label for="input-workout-sync-task" class="text-xs text-zinc-300">Synchroniser avec la tâche Sport du jour & widget météo</label>
-        </div>
-
-        <div class="flex justify-between items-center pt-2">
-          <button type="button" id="btn-delete-workout" onclick="deleteCurrentWorkout()" class="hidden px-3.5 py-2 rounded-full text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition">Supprimer</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-full text-xs font-medium text-zinc-400 hover:text-white">Annuler</button>
-            <button type="submit" class="px-5 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">Enregistrer</button>
-          </div>
-        </div>
-      </form>
-    </div>
-
-  </div>
+<a href="./sport.html">Sport</a>
 
   <!-- ==================== LOGIQUE APPLICATION & BASE ALIMENTS ==================== -->
   <script>
