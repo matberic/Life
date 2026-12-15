@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kaizen Sport — Entraînement, Exercices & Dépense Calorique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090B',
+            bento: '#121215',
+            bentoHover: '#17171B',
+            borderSubtle: '#27272A',
+          },
+          borderRadius: {
+            bento: '18px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #09090B;
+      color: #F4F4F6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090B; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+
+    .bento-card {
+      background-color: #121215;
+      border: 1px solid #27272A;
+      border-radius: 18px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .bento-card:hover {
+      border-color: #34343A;
+    }
+
+    .hero-sport-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.14), transparent 45%),
+        linear-gradient(135deg, #0E0E12 0%, #131318 55%, #0C0C0F 100%);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-indigo-500/30 selection:text-white pb-24 lg:pb-12">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
+
+  <!-- HEADER & STATS GLOBALES -->
+  <header class="border-b border-[#1E1E22] bg-[#09090B]/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg sm:text-xl font-bold tracking-tight text-white">Kaizen</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">SPORT</span>
+        </div>
+        <span class="hidden md:inline-block text-zinc-600">|</span>
+        <p class="hidden md:block text-xs text-zinc-400">Programme PPL · Abdos · Multisport · Calculateur kcal</p>
+      </div>
+
+      <!-- Contrôles rapides : Poids utilisateur & Export/Import -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#121215] border border-[#27272A]">
+          <span class="text-[11px] text-zinc-400">Mon poids</span>
+          <input type="number" step="0.1" min="35" max="200" id="user-weight-input" onchange="updateUserWeight(this.value)" class="w-14 bg-transparent text-xs font-bold text-white text-right focus:outline-none border-b border-transparent focus:border-indigo-400">
+          <span class="text-[11px] text-zinc-400">kg</span>
+        </div>
+
+        <button onclick="openModal('modal-new-workout')" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition active:scale-95 flex items-center gap-1.5">
+          <span>+ Séance</span>
+        </button>
+
+        <button onclick="openModal('modal-data')" class="p-2 rounded-full bg-[#121215] hover:bg-[#19191E] border border-[#27272A] text-zinc-300 transition" title="Sauvegarde & Export GitHub">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- BANDEAU SYNTHÈSE BENTO + CHRONO REPOS -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Carte Synthèse Semaine -->
+      <div class="lg:col-span-8 bento-card hero-sport-bg p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-medium text-indigo-300">Suivi d'entraînement</span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">Tableau de bord Sport</h1>
+            <p class="text-xs text-zinc-400 mt-1">Modifie tes séances, auto-remplis par muscle ou enregistre une session Padel / Vélo / Foot.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openModal('modal-other-sport')" class="px-4 py-2 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition active:scale-95">
+              + Padel / Vélo / Foot
+            </button>
+            <button onclick="openModal('modal-new-exercise')" class="px-4 py-2 rounded-full bg-[#18181D] hover:bg-[#202027] border border-[#2C2C34] text-zinc-200 text-xs font-medium transition active:scale-95">
+              + Nouvel exercice
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="p-3.5 rounded-2xl bg-[#0C0C0F]/80 border border-white/5">
+            <span class="text-[11px] text-zinc-400">Dépense semaine</span>
+            <div class="text-xl sm:text-2xl font-bold text-emerald-400 mt-0.5 tabular-nums"><span id="stat-week-kcal">0</span> <span class="text-xs font-medium text-zinc-400">kcal</span></div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#0C0C0F]/80 border border-white/5">
+            <span class="text-[11px] text-zinc-400">Volume temps</span>
+            <div class="text-xl sm:text-2xl font-bold text-white mt-0.5 tabular-nums"><span id="stat-week-mins">0</span> <span class="text-xs font-medium text-zinc-400">min</span></div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#0C0C0F]/80 border border-white/5">
+            <span class="text-[11px] text-zinc-400">Séances validées</span>
+            <div class="text-xl sm:text-2xl font-bold text-indigo-300 mt-0.5 tabular-nums" id="stat-week-sessions">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#0C0C0F]/80 border border-white/5">
+            <span class="text-[11px] text-zinc-400">Base exercices</span>
+            <div class="text-xl sm:text-2xl font-bold text-white mt-0.5 tabular-nums" id="stat-db-count">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte Chronomètre de Repos Intégré -->
+      <div class="lg:col-span-4 bento-card p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-zinc-300">Chronomètre de repos</span>
+            <span id="timer-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-zinc-400">Prêt</span>
+          </div>
+          <div class="flex items-baseline justify-between my-2">
+            <div id="timer-display" class="text-4xl sm:text-5xl font-bold tracking-tight text-white tabular-nums">01:30</div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleTimer()" id="timer-toggle-btn" class="px-4 py-2 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition active:scale-95">
+                Démarrer
+              </button>
+              <button onclick="resetTimer()" class="p-2 rounded-full bg-[#1A1A20] hover:bg-[#23232A] text-zinc-300 text-xs transition" title="Réinitialiser">
+                ↺
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[11px] text-zinc-500 mb-2">Raccourcis repos (tes tempos) :</p>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="setTimerPreset(30)" class="py-1.5 rounded-xl bg-[#18181D] hover:bg-indigo-500/20 hover:text-indigo-300 border border-[#27272A] text-xs font-medium text-zinc-300 transition">30s</button>
+            <button onclick="setTimerPreset(45)" class="py-1.5 rounded-xl bg-[#18181D] hover:bg-indigo-500/20 hover:text-indigo-300 border border-[#27272A] text-xs font-medium text-zinc-300 transition">45s</button>
+            <button onclick="setTimerPreset(60)" class="py-1.5 rounded-xl bg-[#18181D] hover:bg-indigo-500/20 hover:text-indigo-300 border border-[#27272A] text-xs font-medium text-zinc-300 transition">1m</button>
+            <button onclick="setTimerPreset(120)" class="py-1.5 rounded-xl bg-[#18181D] hover:bg-indigo-500/20 hover:text-indigo-300 border border-[#27272A] text-xs font-medium text-zinc-300 transition">2m</button>
+            <button onclick="setTimerPreset(180)" class="py-1.5 rounded-xl bg-[#18181D] hover:bg-indigo-500/20 hover:text-indigo-300 border border-[#27272A] text-xs font-medium text-zinc-300 transition">3m</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLETS DE NAVIGATION SPORT -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button onclick="switchMainTab('programme')" id="tab-btn-programme" class="tab-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-white text-black">
+        Mes Séances & Programme (7)
+      </button>
+      <button onclick="switchMainTab('multisport')" id="tab-btn-multisport" class="tab-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-[#121215] text-zinc-300 border border-[#27272A] hover:border-zinc-500">
+        Autres Sports & Calculateur Kcal
+      </button>
+      <button onclick="switchMainTab('bibliotheque')" id="tab-btn-bibliotheque" class="tab-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-[#121215] text-zinc-300 border border-[#27272A] hover:border-zinc-500">
+        Bibliothèque d'exercices par muscle
+      </button>
+      <button onclick="switchMainTab('historique')" id="tab-btn-historique" class="tab-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-[#121215] text-zinc-300 border border-[#27272A] hover:border-zinc-500">
+        Historique & Journal Kcal
+      </button>
+    </div>
+
+    <!-- ==================== VUE 1 : PROGRAMME & ÉDITEUR DE SÉANCES ==================== -->
+    <section id="view-programme" class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-pop">
+      <!-- Colonne gauche : Liste des séances -->
+      <div class="lg:col-span-4 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Séances enregistrées</span>
+          <button onclick="openModal('modal-new-workout')" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">+ Créer une séance</button>
+        </div>
+        <div id="workouts-list-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Colonne droite : Détail complet, mode séance & édition de la séance active -->
+      <div class="lg:col-span-8" id="active-workout-detail"></div>
+    </section>
+
+    <!-- ==================== VUE 2 : AUTRES SPORTS & CALCULATEUR KCAL ==================== -->
+    <section id="view-multisport" class="hidden space-y-5 animate-pop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Calculateur interactif -->
+        <div class="lg:col-span-7 bento-card p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-semibold text-white">Calculateur de dépense calorique</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Calcul basé sur ton poids (<strong class="text-white" id="calc-weight-label">72,4 kg</strong>), l'intensité et le MET de l'activité.</p>
+            </div>
+            <button onclick="openModal('modal-new-sport-type')" class="px-3 py-1.5 rounded-full bg-[#19191F] hover:bg-[#22222A] border border-[#2C2C34] text-xs font-medium text-zinc-200">+ Créer un sport</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">Activité / Sport pratiqué</label>
+              <select id="calc-sport-select" onchange="recomputeSportCalories()" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400"></select>
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">Intensité de l'effort</label>
+              <select id="calc-intensity-select" onchange="recomputeSportCalories()" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400">
+                <option value="0.85">Légère / Loisir détente (-15%)</option>
+                <option value="1.0" selected>Modérée / Standard (100%)</option>
+                <option value="1.2">Soutenue / Match intense (+20%)</option>
+                <option value="1.35">Très intense / Compétition (+35%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs text-zinc-400">Durée de la séance</label>
+              <span class="text-sm font-bold text-white"><span id="calc-duration-val">60</span> min</span>
+            </div>
+            <input type="range" id="calc-duration-range" min="10" max="240" step="5" value="60" oninput="document.getElementById('calc-duration-val').textContent=this.value; recomputeSportCalories()" class="w-full accent-emerald-400 cursor-pointer">
+            <div class="flex justify-between text-[10px] text-zinc-500 mt-1">
+              <span>10 min</span>
+              <span>45 min</span>
+              <span>1h30</span>
+              <span>2h30</span>
+              <span>4h</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Note / Détail (ex: Padel 2v2 avec potes, Sortie vélo 32 km...)</label>
+            <input type="text" id="calc-sport-note" placeholder="Optionnel..." class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400">
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-indigo-500/10 to-transparent border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs text-zinc-400">Dépense énergétique estimée</span>
+              <div class="text-3xl font-bold text-emerald-400 mt-0.5 tabular-nums"><span id="calc-result-kcal">0</span> kcal</div>
+              <p class="text-[11px] text-zinc-500 mt-0.5" id="calc-formula-detail">MET 7.0 · Formule métabolique ajustée</p>
+            </div>
+            <button onclick="logOtherSportSession()" class="px-5 py-3 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition active:scale-95 shrink-0">
+              Valider & Ajouter au journal ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- Raccourcis sports rapides -->
+        <div class="lg:col-span-5 bento-card p-6 space-y-4">
+          <div>
+            <h3 class="text-base font-semibold text-white">Raccourcis Multisport</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Clique sur un sport pour pré-remplir le calculateur.</p>
+          </div>
+          <div id="sports-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VUE 3 : BIBLIOTHÈQUE D'EXERCICES PAR MUSCLE ==================== -->
+    <section id="view-bibliotheque" class="hidden space-y-4 animate-pop">
+      <div class="bento-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Bibliothèque d'exercices par groupe musculaire</h2>
+            <p class="text-xs text-zinc-400">Explore les exercices classés par muscle, ajoute les tiens ou insère-les dans une séance.</p>
+          </div>
+          <button onclick="openModal('modal-new-exercise')" class="px-4 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200 self-start">+ Créer un exercice</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-4">
+            <select id="lib-muscle-filter" onchange="renderExerciseLibrary()" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-400"></select>
+          </div>
+          <div class="sm:col-span-8">
+            <input type="text" id="lib-search-input" oninput="renderExerciseLibrary()" placeholder="Rechercher un exercice (ex: Développé incliné, Face Pull, Squat, Hollow Body...)" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-400">
+          </div>
+        </div>
+
+        <div id="exercise-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VUE 4 : HISTORIQUE & JOURNAL KCAL ==================== -->
+    <section id="view-historique" class="hidden space-y-4 animate-pop">
+      <div class="bento-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Journal des séances & calories dépensées</h2>
+            <p class="text-xs text-zinc-400">Toutes tes séances de musculation et sports validés avec le calcul automatique des calories.</p>
+          </div>
+          <button onclick="clearHistoryLogs()" class="px-3.5 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium self-start">Vider l'historique</button>
+        </div>
+        <div id="history-logs-container" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALES ==================== -->
+  <div id="modal-backdrop" onclick="closeAllModals()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+
+    <!-- 1. Modal Créer une Nouvelle Séance -->
+    <div id="modal-new-workout" class="modal-box hidden bento-card w-full max-w-lg p-6 bg-[#141418] border-[#2E2E36] animate-pop my-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-white">Nouvelle séance d'entraînement</h3>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="createWorkout(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Nom de la séance</label>
+            <input type="text" id="nw-title" required placeholder="Ex: Séance Épaules & Bras, Full Body..." class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Catégorie / Focus</label>
+            <input type="text" id="nw-focus" placeholder="Ex: Hypertrophie, Abdos, Force..." value="Musculation" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Durée estimée (min)</label>
+            <input type="number" id="nw-duration" min="10" max="240" value="60" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">MET moyen (intensité)</label>
+            <select id="nw-met" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400">
+              <option value="4.5">Abdos / Gainage (MET 4.5)</option>
+              <option value="5.5">Musculation modérée (MET 5.5)</option>
+              <option value="6.2" selected>Musculation hypertrophie (MET 6.2)</option>
+              <option value="7.0">Séance Jambes / Lourd (MET 7.0)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Auto-remplir avec des exercices pour ces muscles (optionnel) :</label>
+          <div class="flex flex-wrap gap-1.5" id="nw-muscles-checkboxes"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-full text-xs text-zinc-400 hover:text-white">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200">Créer la séance</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 2. Modal Ajouter / Éditer un Exercice dans la Séance active -->
+    <div id="modal-edit-workout-ex" class="modal-box hidden bento-card w-full max-w-lg p-6 bg-[#141418] border-[#2E2E36] animate-pop my-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-wex-heading" class="text-lg font-semibold text-white">Éditer l'exercice</h3>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="saveWorkoutExercise(event)" class="space-y-4">
+        <input type="hidden" id="wex-index">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Choisir depuis la bibliothèque (ou saisir librement dessous)</label>
+          <select id="wex-library-picker" onchange="fillWexFromLibrary(this.value)" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-indigo-400"></select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Nom de l'exercice</label>
+            <input type="text" id="wex-name" required class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Muscle ciblé</label>
+            <select id="wex-muscle" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Séries</label>
+            <input type="number" id="wex-sets" min="1" max="15" value="3" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Reps / Temps</label>
+            <input type="text" id="wex-reps" value="8-12" placeholder="8-12 ou 45s" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Repos</label>
+            <input type="text" id="wex-rest" value="1m30" placeholder="45s, 2 min..." class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Échauffement (optionnel)</label>
+            <input type="text" id="wex-warmup" placeholder="Ex: 40%, 60%, 80%" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-400">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Charge actuelle (kg)</label>
+            <input type="text" id="wex-weight" placeholder="Ex: 24 kg / haltère" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-400">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Tempo & Consignes techniques</label>
+          <textarea id="wex-notes" rows="2" placeholder="Ex: Descente 3s, contraction 2s en haut..." class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-400"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-full text-xs text-zinc-400 hover:text-white">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 3. Modal Auto-Remplir par Muscle -->
+    <div id="modal-autofill" class="modal-box hidden bento-card w-full max-w-md p-6 bg-[#141418] border-[#2E2E36] animate-pop my-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-semibold text-white">Auto-remplir par muscle</h3>
+          <p class="text-xs text-zinc-400">Ajoute automatiquement des exercices ciblés à la séance ouverte.</p>
+        </div>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="applyAutoFillMuscles(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-2">Sélectionne les groupes musculaires visés :</label>
+          <div id="autofill-muscles-list" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Nombre d'exercices par muscle sélectionné</label>
+          <select id="autofill-count-per-muscle" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400">
+            <option value="1">1 exercice par muscle</option>
+            <option value="2" selected>2 exercices par muscle</option>
+            <option value="3">3 exercices par muscle</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-full text-xs text-zinc-400 hover:text-white">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold">Générer les exercices</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 4. Modal Créer un Nouvel Exercice dans la Bibliothèque -->
+    <div id="modal-new-exercise" class="modal-box hidden bento-card w-full max-w-md p-6 bg-[#141418] border-[#2E2E36] animate-pop my-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-white">Ajouter un exercice à la base</h3>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="createCustomExercise(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Nom de l'exercice</label>
+          <input type="text" id="nex-name" required placeholder="Ex: Tractions lestées, Hip Thrust barre..." class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Groupe musculaire</label>
+            <select id="nex-muscle" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Format par défaut</label>
+            <input type="text" id="nex-default-reps" value="3 × 8-12" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Conseil technique / Tempo</label>
+          <input type="text" id="nex-tip" placeholder="Ex: Garder les coudes serrés, contrôle excentrique" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-400">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-full text-xs text-zinc-400 hover:text-white">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200">Ajouter à la base</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 5. Modal Ajout Rapide Autre Sport -->
+    <div id="modal-other-sport" class="modal-box hidden bento-card w-full max-w-md p-6 bg-[#141418] border-[#2E2E36] animate-pop my-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-white">Enregistrer une activité sportive</h3>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="quickLogOtherSport(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Sport pratiqué</label>
+          <select id="qos-sport" onchange="updateQuickSportPreview()" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Durée (minutes)</label>
+            <input type="number" id="qos-duration" min="5" max="360" value="60" oninput="updateQuickSportPreview()" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Intensité</label>
+            <select id="qos-intensity" onchange="updateQuickSportPreview()" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+              <option value="0.85">Légère</option>
+              <option value="1.0" selected>Modérée</option>
+              <option value="1.2">Soutenue</option>
+              <option value="1.35">Intense</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Détail / Commentaire</label>
+          <input type="text" id="qos-note" placeholder="Ex: Match Padel 1h30, Sortie route..." class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-400">
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between">
+          <span class="text-xs text-zinc-300">Calories calculées :</span>
+          <span class="text-base font-bold text-emerald-400" id="qos-kcal-preview">0 kcal</span>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-full text-xs text-zinc-400 hover:text-white">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-semibold">Valider l'activité</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 6. Modal Créer un Nouveau Sport Personnalisé -->
+    <div id="modal-new-sport-type" class="modal-box hidden bento-card w-full max-w-md p-6 bg-[#141418] border-[#2E2E36] animate-pop my-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-white">Ajouter un sport personnalisé</h3>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="createCustomSportType(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Nom du sport</label>
+          <input type="text" id="nst-name" required placeholder="Ex: Tennis, Basket, Ski, Badminton..." class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Dépense énergétique (MET)</label>
+          <select id="nst-met" class="w-full bg-[#0C0C0E] border border-[#27272A] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+            <option value="4.5">Modéré — Marche rapide, Golf (MET 4.5)</option>
+            <option value="6.5" selected>Actif — Padel, Musculation, Vélo loisir (MET 6.5)</option>
+            <option value="8.0">Cardio soutenu — Foot, Tennis, Natation (MET 8.0)</option>
+            <option value="10.0">Très intense — Course rapide, Boxe, HIIT (MET 10.0)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-full text-xs text-zinc-400 hover:text-white">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200">Enregistrer ce sport</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 7. Modal Données & Export GitHub -->
+    <div id="modal-data" class="modal-box hidden bento-card w-full max-w-md p-6 bg-[#141418] border-[#2E2E36] animate-pop my-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-white">Sauvegarde & Export GitHub</h3>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+        Toutes tes modifications sont sauvegardées automatiquement dans ce navigateur. Tu peux exporter ton programme, tes exercices personnalisés et ton journal en JSON pour le versionner sur GitHub ou le restaurer sur un autre appareil.
+      </p>
+      <div class="space-y-2.5">
+        <button onclick="exportSportJson()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition">
+          Exporter mon programme Sport (.json)
+        </button>
+        <label class="w-full py-2.5 px-4 rounded-xl bg-[#1C1C22] hover:bg-[#24242C] border border-[#2E2E38] text-white text-xs font-medium flex items-center justify-center cursor-pointer transition">
+          <span>Importer une sauvegarde (.json)</span>
+          <input type="file" accept=".json" onchange="importSportJson(event)" class="hidden">
+        </label>
+        <button onclick="resetSportDefaults()" class="w-full py-2 px-4 rounded-xl text-rose-400 hover:bg-rose-500/10 text-xs font-medium transition">
+          Réinitialiser au programme d'origine
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+  <script>
+    const SPORT_STORAGE_KEY = 'kaizen_sport_module_v1';
+
+    const MUSCLE_GROUPS = [
+      'Dos',
+      'Pectoraux',
+      'Épaules',
+      'Biceps',
+      'Triceps',
+      'Quadriceps',
+      'Ischio-jambiers',
+      'Fessiers',
+      'Abdos / Gainage'
+    ];
+
+    // Base riche d'exercices classés par groupe musculaire (incluant tous ceux de ton programme + variantes)
+    const DEFAULT_EXERCISE_DB = [
+      // DOS
+      { id: 'ex_pulldown', name: 'Pulldown (Tirage vertical)', muscle: 'Dos', defaultSets: 3, defaultReps: '8-12', defaultRest: '2 min', tip: 'Poitrine sortie, tirer les coudes vers les hanches.' },
+      { id: 'ex_tirage_neutre', name: 'Tirage vertical prise neutre', muscle: 'Dos', defaultSets: 3, defaultReps: '8-12', defaultRest: '2 min', tip: 'Focus grand dorsal, contrôle de la remontée.' },
+      { id: 'ex_bucheron', name: 'Rowing bûcheron (haltère unilatéral)', muscle: 'Dos', defaultSets: 3, defaultReps: '8-12', defaultRest: '1m30', tip: 'Tirer l’haltère vers la hanche, dos plat.' },
+      { id: 'ex_tirage_serre', name: 'Tirage horizontal serré', muscle: 'Dos', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m30', tip: 'Resserre les omoplates en fin de mouvement.' },
+      { id: 'ex_low_row_large', name: 'Low Row prise large', muscle: 'Dos', defaultSets: 3, defaultReps: '8-12', defaultRest: '1m30', tip: 'Coudes ouverts à 45°, focus haut du dos / trapèzes moyens.' },
+      { id: 'ex_tirage_uni', name: 'Tirage horizontal unilatéral', muscle: 'Dos', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m30', tip: 'Amplitude maximale et légère rotation contrôlée.' },
+      { id: 'ex_shrugs', name: 'Shrugs haltères', muscle: 'Dos', defaultSets: 3, defaultReps: '10-15', defaultRest: '1m15', tip: 'En haut : 2 secondes de contraction.' },
+      { id: 'ex_tractions', name: 'Tractions pronation / neutre', muscle: 'Dos', defaultSets: 3, defaultReps: '6-10', defaultRest: '2 min', tip: 'Menton au-dessus de la barre, descente contrôlée.' },
+      { id: 'ex_pullover_poulie', name: 'Pull-over à la poulie haute', muscle: 'Dos', defaultSets: 3, defaultReps: '12-15', defaultRest: '1m15', tip: 'Bras quasi tendus, étirement maximal du grand dorsal.' },
+
+      // PECTORAUX
+      { id: 'ex_dev_incline', name: 'Développé incliné haltères', muscle: 'Pectoraux', defaultSets: 3, defaultReps: '6-10', defaultRest: '3 min', tip: 'Banc à 30°, exercice principal de progression.' },
+      { id: 'ex_chest_press', name: 'Chest Press (machine convergente)', muscle: 'Pectoraux', defaultSets: 3, defaultReps: '8-12', defaultRest: '2 min', tip: 'Épaules basses et collées au dossier.' },
+      { id: 'ex_pec_fly', name: 'Pec Fly (machine)', muscle: 'Pectoraux', defaultSets: 3, defaultReps: '12-15', defaultRest: '1m30', tip: 'Contraction maximale au centre.' },
+      { id: 'ex_ecartes_poulie', name: 'Écartés à la poulie (vis-à-vis)', muscle: 'Pectoraux', defaultSets: 3, defaultReps: '12-15', defaultRest: '1m30', tip: 'Tension continue sur toute l’amplitude, varier l’angle.' },
+      { id: 'ex_dev_couche', name: 'Développé couché barre / haltères', muscle: 'Pectoraux', defaultSets: 3, defaultReps: '6-10', defaultRest: '2m30', tip: 'Trajectoire maîtrisée, pieds ancrés au sol.' },
+      { id: 'ex_pompes_lestees', name: 'Pompes pieds surélevés / lestées', muscle: 'Pectoraux', defaultSets: 3, defaultReps: '12-20', defaultRest: '1m15', tip: 'Gainage strict, poitrine frôle le sol.' },
+
+      // ÉPAULES
+      { id: 'ex_dev_militaire', name: 'Développé militaire (haltères ou machine)', muscle: 'Épaules', defaultSets: 3, defaultReps: '8-10', defaultRest: '2 min', tip: 'Abdos gainés, ne pas cambrer le bas du dos.' },
+      { id: 'ex_elev_lat', name: 'Élévations latérales (haltères / poulie)', muscle: 'Épaules', defaultSets: 3, defaultReps: '12-15', defaultRest: '1m15', tip: 'Monter dans le plan scapulaire, contrôle à la descente.' },
+      { id: 'ex_oiseau', name: 'Oiseau (arrière d’épaule)', muscle: 'Épaules', defaultSets: 3, defaultReps: '12-15', defaultRest: '1m15', tip: 'Buste penché ou reverse pec deck, focus deltoïde postérieur.' },
+      { id: 'ex_face_pull', name: 'Face Pull à la corde', muscle: 'Épaules', defaultSets: 3, defaultReps: '12-15', defaultRest: '1m15', tip: 'Tirer vers le front en écartant les mains, rotation externe.' },
+      { id: 'ex_elev_front', name: 'Élévations frontales poulie basse', muscle: 'Épaules', defaultSets: 2, defaultReps: '12-15', defaultRest: '1 min', tip: 'Sans élan du buste.' },
+
+      // BICEPS
+      { id: 'ex_bayesian', name: 'Bayesian Curl (poulie basse)', muscle: 'Biceps', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m15', tip: 'Coude légèrement derrière le buste pour étirer le chef long.' },
+      { id: 'ex_curl_marteau', name: 'Curl Marteau (haltères ou corde)', muscle: 'Biceps', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m15', tip: 'Prise neutre, cible brachial et avant-bras.' },
+      { id: 'ex_curl_barre', name: 'Curl barre droite / EZ', muscle: 'Biceps', defaultSets: 2, defaultReps: '10-12', defaultRest: '1m30', tip: 'Coudes fixes le long du corps.' },
+      { id: 'ex_curl_pupitre', name: 'Curl pupitre (Larry Scott)', muscle: 'Biceps', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m15', tip: 'Strict, sans décoller les bras du pupitre.' },
+      { id: 'ex_curl_incline', name: 'Curl incliné machine / haltères', muscle: 'Biceps', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m15', tip: 'Étirement complet en bas du mouvement.' },
+
+      // TRICEPS
+      { id: 'ex_dips', name: 'Dips (parallèles ou machine)', muscle: 'Triceps', defaultSets: 3, defaultReps: '8-12', defaultRest: '2 min', tip: 'Buste droit pour cibler davantage les triceps.' },
+      { id: 'ex_ext_corde', name: 'Extension triceps à la corde (poulie haute)', muscle: 'Triceps', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m15', tip: 'Écarter la corde en bas et verrouiller 1s.' },
+      { id: 'ex_ext_tete', name: 'Extension au-dessus de la tête (poulie / haltère)', muscle: 'Triceps', defaultSets: 3, defaultReps: '12-15', defaultRest: '1m15', tip: 'Étirement maximal de la longue portion du triceps.' },
+      { id: 'ex_skull_crushers', name: 'Skull Crushers (barre EZ / haltères)', muscle: 'Triceps', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m30', tip: 'Coudes fixes, descente maîtrisée derrière le front.' },
+      { id: 'ex_pushdown_barre', name: 'Pushdown barre droite / V', muscle: 'Triceps', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m15', tip: 'Épaules basses, mouvement pur du coude.' },
+
+      // QUADRICEPS
+      { id: 'ex_squat', name: 'Squat barre libre', muscle: 'Quadriceps', defaultSets: 3, defaultReps: '6-10', defaultRest: '3 min', tip: 'Gainage fort, amplitude complète maîtrisée.' },
+      { id: 'ex_leg_press', name: 'Leg Press (Presse à cuisses)', muscle: 'Quadriceps', defaultSets: 3, defaultReps: '10-12', defaultRest: '2 min', tip: 'Ne pas décoller le bas du dos en bas.' },
+      { id: 'ex_leg_ext', name: 'Leg Extension', muscle: 'Quadriceps', defaultSets: 3, defaultReps: '12-15', defaultRest: '1m15', tip: 'Contraction 1s en haut, descente lente.' },
+      { id: 'ex_fentes_bulgares', name: 'Fentes bulgares haltères', muscle: 'Quadriceps', defaultSets: 3, defaultReps: '8-12 / jambe', defaultRest: '1m30', tip: 'Genou stable dans l’axe du pied.' },
+
+      // ISCHIO-JAMBIERS
+      { id: 'ex_leg_curl', name: 'Leg Curl (allongé ou assis)', muscle: 'Ischio-jambiers', defaultSets: 3, defaultReps: '10-12', defaultRest: '1m30', tip: 'Bassin plaqué, contraction forte en fin de flexion.' },
+      { id: 'ex_rdl', name: 'Soulevé de terre jambes tendues (RDL)', muscle: 'Ischio-jambiers', defaultSets: 3, defaultReps: '8-10', defaultRest: '2 min', tip: 'Pousser les hanches vers l’arrière, dos neutre.' },
+
+      // FESSIERS
+      { id: 'ex_rear_kick', name: 'Rear Kick (poulie ou machine)', muscle: 'Fessiers', defaultSets: 2, defaultReps: '12-15', defaultRest: '1m15', tip: 'Contraction du grand fessier sans cambrer les lombaires.' },
+      { id: 'ex_hip_thrust', name: 'Hip Thrust barre / machine', muscle: 'Fessiers', defaultSets: 3, defaultReps: '10-12', defaultRest: '2 min', tip: 'Pause 1s en haut, menton rentré.' },
+
+      // ABDOS / GAINAGE
+      { id: 'ex_crunch_machine', name: 'Crunch Machine (lourd)', muscle: 'Abdos / Gainage', defaultSets: 3, defaultReps: '10-15', defaultRest: '1m15', tip: 'Enrouler la colonne vertébrale, charge progressive.' },
+      { id: 'ex_hollow_body', name: 'Hollow Body Hold', muscle: 'Abdos / Gainage', defaultSets: 3, defaultReps: '20-40 s', defaultRest: '45 s', tip: 'Bas du dos collé au sol. Variantes : jambes pliées (facile) -> tendues (difficile).' },
+      { id: 'ex_releves_jambes', name: 'Relevés de jambes', muscle: 'Abdos / Gainage', defaultSets: 3, defaultReps: '10-15', defaultRest: '1 min', tip: 'Tempo : montée 1s / descente 3 secondes (le plus important).' },
+      { id: 'ex_crunch_lent', name: 'Crunch lent au sol', muscle: 'Abdos / Gainage', defaultSets: 3, defaultReps: '12-15', defaultRest: '1 min', tip: 'Tempo : montée 2s / contraction 2s / descente 3s. Ne tire pas sur la nuque.' },
+      { id: 'ex_gainage', name: 'Gainage planche', muscle: 'Abdos / Gainage', defaultSets: 3, defaultReps: '45-60 s', defaultRest: '45 s', tip: 'Quand 60s deviennent faciles -> passe à 75s.' },
+      { id: 'ex_mountain_climbers', name: 'Mountain Climbers lents', muscle: 'Abdos / Gainage', defaultSets: 2, defaultReps: '30 s', defaultRest: '45 s', tip: 'Pas en mode cardio. Contrôle total du bassin.' },
+      { id: 'ex_gainage_lateral', name: 'Gainage latéral', muscle: 'Abdos / Gainage', defaultSets: 3, defaultReps: '30-45 s / côté', defaultRest: '30 s', tip: 'Quand 45s deviennent faciles -> lève la jambe du dessus.' },
+      { id: 'ex_dead_bug', name: 'Dead Bug', muscle: 'Abdos / Gainage', defaultSets: 3, defaultReps: '10 / côté', defaultRest: '45 s', tip: 'Lombaires plaquées au sol à chaque extension.' },
+      { id: 'ex_russian_twist', name: 'Russian Twist', muscle: 'Abdos / Gainage', defaultSets: 3, defaultReps: '20 (10/côté)', defaultRest: '45 s', tip: 'Très lent. Tourne le buste, pas seulement les bras.' },
+      { id: 'ex_crunch_oblique', name: 'Crunch oblique', muscle: 'Abdos / Gainage', defaultSets: 3, defaultReps: '12 / côté', defaultRest: '45 s', tip: 'Contraction maximale sur le côté.' },
+      { id: 'ex_planche_dyn', name: 'Planche dynamique (commando)', muscle: 'Abdos / Gainage', defaultSets: 2, defaultReps: '45 s', defaultRest: '45 s', tip: 'Alternance contrôlée : planche sur les mains <-> planche sur les coudes.' }
+    ];
+
+    const DEFAULT_SPORTS_LIST = [
+      { id: 'sp_padel', name: 'Padel', met: 6.5, category: 'Raquette', icon: '🎾' },
+      { id: 'sp_velo', name: 'Vélo / Cyclisme (route ou appartement)', met: 7.5, category: 'Endurance', icon: '🚴' },
+      { id: 'sp_foot', name: 'Football (match / Five)', met: 8.5, category: 'Collectif', icon: '⚽' },
+      { id: 'sp_course', name: 'Course à pied / Running', met: 9.0, category: 'Endurance', icon: '🏃' },
+      { id: 'sp_natation', name: 'Natation', met: 7.0, category: 'Endurance', icon: '🏊' },
+      { id: 'sp_tennis', name: 'Tennis', met: 7.3, category: 'Raquette', icon: '🎾' },
+      { id: 'sp_rando', name: 'Randonnée / Marche rapide', met: 5.3, category: 'Plein air', icon: '🥾' },
+      { id: 'sp_hiit', name: 'Cardio HIIT / Boxe', met: 9.5, category: 'Intense', icon: '🥊' }
+    ];
+
+    // Programme complet exact de l'utilisateur
+    const DEFAULT_WORKOUTS = [
+      {
+        id: 'w_pull_a',
+        title: 'Séance PULL A',
+        focus: 'Dos · Arrière d’épaule · Triceps',
+        duration: 65,
+        met: 6.2,
+        exercises: [
+          { name: 'Pulldown', muscle: 'Dos', sets: 3, reps: '8-12', rest: '2 min', warmup: '1-2 séries d’échauffement', weight: '', notes: 'Échauffement puis 3 × 8-12.', doneSets: 0 },
+          { name: 'Rowing bûcheron', muscle: 'Dos', sets: 3, reps: '8-12', rest: '1m30', warmup: '', weight: '', notes: '3 × 8-12 par bras, dos plat.', doneSets: 0 },
+          { name: 'Tirage horizontal serré', muscle: 'Dos', sets: 3, reps: '10-12', rest: '1m30', warmup: '', weight: '', notes: '3 × 10-12, resserrer les omoplates.', doneSets: 0 },
+          { name: 'Face Pull', muscle: 'Épaules', sets: 3, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '3 × 12-15, rotation externe en fin de tirage.', doneSets: 0 },
+          { name: 'Shrugs haltères', muscle: 'Dos', sets: 3, reps: '10-15', rest: '1m15', warmup: '', weight: '', notes: 'En haut : 2 secondes de contraction.', doneSets: 0 },
+          { name: 'Dips', muscle: 'Triceps', sets: 2, reps: '8-12', rest: '2 min', warmup: '', weight: '', notes: '2 × 8-12, buste droit pour les triceps.', doneSets: 0 },
+          { name: 'Extension corde', muscle: 'Triceps', sets: 3, reps: '10-12', rest: '1m15', warmup: '', weight: '', notes: '3 × 10-12, bien écarter la corde en bas.', doneSets: 0 },
+          { name: 'Extension au-dessus de la tête', muscle: 'Triceps', sets: 3, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '3 × 12-15, étirement maximal de la longue portion.', doneSets: 0 }
+        ]
+      },
+      {
+        id: 'w_push_a',
+        title: 'Séance PUSH A',
+        focus: 'Pectoraux · Épaules · Biceps',
+        duration: 70,
+        met: 6.4,
+        exercises: [
+          { name: 'Développé incliné haltères', muscle: 'Pectoraux', sets: 3, reps: '6-10', rest: '3 min', warmup: '40%, 60%, 80%', weight: '', notes: '👉 TON exercice principal. Tu dois chercher la progression.', doneSets: 0 },
+          { name: 'Chest Press', muscle: 'Pectoraux', sets: 3, reps: '8-12', rest: '2 min', warmup: '1 échauffement', weight: '', notes: '1 échauffement puis 3 × 8-12.', doneSets: 0 },
+          { name: 'Pec Fly', muscle: 'Pectoraux', sets: 3, reps: '12-15', rest: '1m30', warmup: '', weight: '', notes: 'Contraction maximale.', doneSets: 0 },
+          { name: 'Développé militaire', muscle: 'Épaules', sets: 3, reps: '8-10', rest: '2 min', warmup: '1 échauffement', weight: '', notes: '1 échauffement puis 3 × 8-10.', doneSets: 0 },
+          { name: 'Élévations latérales', muscle: 'Épaules', sets: 3, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '3 × 12-15, contrôle de la descente.', doneSets: 0 },
+          { name: 'Oiseau', muscle: 'Épaules', sets: 3, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '3 × 12-15, arrière d’épaule.', doneSets: 0 },
+          { name: 'Bayesian Curl', muscle: 'Biceps', sets: 3, reps: '10-12', rest: '1m15', warmup: '', weight: '', notes: '3 × 10-12, coude en arrière du buste.', doneSets: 0 },
+          { name: 'Curl Marteau', muscle: 'Biceps', sets: 3, reps: '10-12', rest: '1m15', warmup: '', weight: '', notes: '3 × 10-12.', doneSets: 0 },
+          { name: 'Curl barre', muscle: 'Biceps', sets: 2, reps: '10-12', rest: '1m30', warmup: '', weight: '', notes: '2 × 10-12, sans tricher avec le dos.', doneSets: 0 }
+        ]
+      },
+      {
+        id: 'w_legs_abs',
+        title: 'Séance JAMBES + ABDOS',
+        focus: 'Quadriceps · Ischios · Fessiers · Abdos',
+        duration: 70,
+        met: 7.0,
+        exercises: [
+          { name: 'Squat', muscle: 'Quadriceps', sets: 3, reps: '6-10', rest: '3 min', warmup: '40% ×15, 60% ×8, 80% ×5', weight: '', notes: 'Travail : 3 × 6-10 · Repos : 3 min.', doneSets: 0 },
+          { name: 'Leg Press', muscle: 'Quadriceps', sets: 3, reps: '10-12', rest: '2 min', warmup: '1 échauffement', weight: '', notes: '1 échauffement puis 3 × 10-12 · Repos : 2 min.', doneSets: 0 },
+          { name: 'Leg Curl', muscle: 'Ischio-jambiers', sets: 3, reps: '10-12', rest: '1m30', warmup: '', weight: '', notes: '3 × 10-12, contraction forte.', doneSets: 0 },
+          { name: 'Leg Extension', muscle: 'Quadriceps', sets: 3, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '3 × 12-15.', doneSets: 0 },
+          { name: 'Rear Kick', muscle: 'Fessiers', sets: 2, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '2 × 12-15.', doneSets: 0 },
+          { name: 'Crunch Machine', muscle: 'Abdos / Gainage', sets: 3, reps: '10-15 lourd', rest: '1m15', warmup: '', weight: '', notes: '3 × 10-15 lourd, bien enrouler le buste.', doneSets: 0 },
+          { name: 'Relevés de jambes', muscle: 'Abdos / Gainage', sets: 3, reps: '10-15', rest: '1 min', warmup: '', weight: '', notes: '3 séries, descente contrôlée.', doneSets: 0 }
+        ]
+      },
+      {
+        id: 'w_pull_b',
+        title: 'Séance PULL B',
+        focus: 'Dos (angles variés) · Triceps',
+        duration: 60,
+        met: 6.2,
+        exercises: [
+          { name: 'Tirage vertical prise neutre', muscle: 'Dos', sets: 3, reps: '8-12', rest: '2 min', warmup: '1 échauffement', weight: '', notes: '3 séries.', doneSets: 0 },
+          { name: 'Low Row prise large', muscle: 'Dos', sets: 3, reps: '8-12', rest: '1m30', warmup: '', weight: '', notes: '3 séries.', doneSets: 0 },
+          { name: 'Tirage unilatéral', muscle: 'Dos', sets: 3, reps: '10-12', rest: '1m30', warmup: '', weight: '', notes: '3 séries par côté.', doneSets: 0 },
+          { name: 'Face Pull', muscle: 'Épaules', sets: 2, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '2 séries.', doneSets: 0 },
+          { name: 'Shrugs', muscle: 'Dos', sets: 3, reps: '10-15', rest: '1m15', warmup: '', weight: '', notes: '3 séries, pause en haut.', doneSets: 0 },
+          { name: 'Dips', muscle: 'Triceps', sets: 3, reps: '8-12', rest: '2 min', warmup: '', weight: '', notes: '3 séries.', doneSets: 0 },
+          { name: 'Skull Crushers', muscle: 'Triceps', sets: 3, reps: '10-12', rest: '1m30', warmup: '', weight: '', notes: '3 séries.', doneSets: 0 },
+          { name: 'Extension corde', muscle: 'Triceps', sets: 2, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '2 séries.', doneSets: 0 }
+        ]
+      },
+      {
+        id: 'w_push_b',
+        title: 'Séance PUSH B',
+        focus: 'Pectoraux (angles) · Épaules · Biceps',
+        duration: 65,
+        met: 6.3,
+        exercises: [
+          { name: 'Développé incliné haltères', muscle: 'Pectoraux', sets: 3, reps: '6-10', rest: '3 min', warmup: 'Échauffement progressif', weight: '', notes: 'Toujours. 3 séries.', doneSets: 0 },
+          { name: 'Écartés à la poulie', muscle: 'Pectoraux', sets: 3, reps: '12-15', rest: '1m30', warmup: '', weight: '', notes: '3 séries — Meilleure sensation pecs en variant les angles.', doneSets: 0 },
+          { name: 'Chest Press', muscle: 'Pectoraux', sets: 2, reps: '8-12', rest: '2 min', warmup: '', weight: '', notes: '2 séries.', doneSets: 0 },
+          { name: 'Développé militaire', muscle: 'Épaules', sets: 3, reps: '8-10', rest: '2 min', warmup: '', weight: '', notes: '3 séries.', doneSets: 0 },
+          { name: 'Élévations latérales', muscle: 'Épaules', sets: 4, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '4 séries · 👉 Tes épaules sont un point fort, on les entretient.', doneSets: 0 },
+          { name: 'Oiseau', muscle: 'Épaules', sets: 2, reps: '12-15', rest: '1m15', warmup: '', weight: '', notes: '2 séries.', doneSets: 0 },
+          { name: 'Curl pupitre', muscle: 'Biceps', sets: 3, reps: '10-12', rest: '1m15', warmup: '', weight: '', notes: '3 séries.', doneSets: 0 },
+          { name: 'Curl incliné machine', muscle: 'Biceps', sets: 3, reps: '10-12', rest: '1m15', warmup: '', weight: '', notes: '3 séries.', doneSets: 0 },
+          { name: 'Curl marteau', muscle: 'Biceps', sets: 2, reps: '10-12', rest: '1m15', warmup: '', weight: '', notes: '2 séries.', doneSets: 0 }
+        ]
+      },
+      {
+        id: 'w_abs_a',
+        title: 'Abdos · Séance A (Grand droit + gainage)',
+        focus: 'Sangle abdominale · Contrôle & Tempo',
+        duration: 25,
+        met: 4.5,
+        exercises: [
+          { name: '1. Hollow Body Hold', muscle: 'Abdos / Gainage', sets: 3, reps: '20 à 40 s', rest: '45 s', warmup: '', weight: 'Poids du corps', notes: '👉 Bas du dos collé au sol. Trop difficile : jambes pliées. Trop facile : jambes totalement tendues.', doneSets: 0 },
+          { name: '2. Relevés de jambes', muscle: 'Abdos / Gainage', sets: 3, reps: '10 à 15', rest: '1 min', warmup: '', weight: 'Poids du corps', notes: 'Tempo : montée 1s / descente 3 secondes. Le plus important est la descente lente.', doneSets: 0 },
+          { name: '3. Crunch lent', muscle: 'Abdos / Gainage', sets: 3, reps: '12 à 15', rest: '1 min', warmup: '', weight: 'Poids du corps', notes: 'Tempo : montée 2s / contraction 2 secondes / descente 3s. Ne tire pas sur la nuque.', doneSets: 0 },
+          { name: '4. Gainage', muscle: 'Abdos / Gainage', sets: 3, reps: '45 à 60 s', rest: '45 s', warmup: '', weight: 'Poids du corps', notes: 'Quand 60s deviennent faciles ➡️ passe à 75s.', doneSets: 0 },
+          { name: '5. Mountain Climbers lents', muscle: 'Abdos / Gainage', sets: 2, reps: '30 s', rest: '45 s', warmup: '', weight: 'Poids du corps', notes: 'Pas en mode cardio. Contrôle.', doneSets: 0 }
+        ]
+      },
+      {
+        id: 'w_abs_b',
+        title: 'Abdos · Séance B (Obliques + transverse)',
+        focus: 'Obliques · Stabilité profonde',
+        duration: 25,
+        met: 4.5,
+        exercises: [
+          { name: '1. Gainage latéral', muscle: 'Abdos / Gainage', sets: 3, reps: '30 à 45 s / côté', rest: '30 s', warmup: '', weight: 'Poids du corps', notes: '3 × 30 à 45s de chaque côté. Quand 45s deviennent faciles ➡️ lève la jambe du dessus.', doneSets: 0 },
+          { name: '2. Dead Bug', muscle: 'Abdos / Gainage', sets: 3, reps: '10 reps / côté', rest: '45 s', warmup: '', weight: 'Poids du corps', notes: 'Excellent exercice. Sous-estimé. Garder le bas du dos collé.', doneSets: 0 },
+          { name: '3. Russian Twist', muscle: 'Abdos / Gainage', sets: 3, reps: '20 (10 / côté)', rest: '45 s', warmup: '', weight: 'Poids du corps', notes: 'Très lent. Tourne le buste. Pas seulement les bras.', doneSets: 0 },
+          { name: '4. Crunch oblique', muscle: 'Abdos / Gainage', sets: 3, reps: '12 / côté', rest: '45 s', warmup: '', weight: 'Poids du corps', notes: 'Contraction maximale.', doneSets: 0 },
+          { name: '5. Planche dynamique', muscle: 'Abdos / Gainage', sets: 2, reps: '45 s', rest: '45 s', warmup: '', weight: 'Poids du corps', notes: 'Alternance : planche sur les mains <-> planche sur les coudes.', doneSets: 0 }
+        ]
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      userWeight: 72.4,
+      activeTab: 'programme',
+      selectedWorkoutId: 'w_pull_a',
+      workouts: DEFAULT_WORKOUTS,
+      exerciseDb: DEFAULT_EXERCISE_DB,
+      sportsList: DEFAULT_SPORTS_LIST,
+      logs: [
+        {
+          id: 'log_init_1',
+          date: new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }),
+          title: 'Séance PULL A',
+          category: 'Musculation',
+          duration: 65,
+          kcal: 486,
+          note: '8 exercices validés'
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    // Chrono de repos
+    let timerSeconds = 90;
+    let timerPreset = 90;
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SPORT_STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(SPORT_STORAGE_KEY, JSON.stringify(state));
+        updateGlobalStats();
+      } catch (e) {
+        showToast('Erreur de sauvegarde locale', 'error');
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'error' ? 'border-rose-500/40 text-rose-200' : 'border-emerald-500/30 text-zinc-100';
+      el.className = `pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#18181E] border ${border} shadow-2xl text-xs font-medium animate-pop`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'}"></span><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    // ==================== CALCUL CALORIES ====================
+    // Formule MET standard : Calories = MET * Poids(kg) * (Durée(min) / 60) * facteurIntensité
+    function calculateCalories(met, durationMins, intensityFactor = 1.0) {
+      const w = Number(state.userWeight) || 72.4;
+      const kcal = met * w * (durationMins / 60) * intensityFactor;
+      return Math.round(kcal);
+    }
+
+    function updateUserWeight(val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 30 || num > 250) return;
+      state.userWeight = num;
+      saveState();
+      const lbl = document.getElementById('calc-weight-label');
+      if (lbl) lbl.textContent = `${num.toFixed(1).replace('.', ',')} kg`;
+      recomputeSportCalories();
+      renderActiveWorkoutDetail();
+      showToast(`Poids mis à jour : ${num} kg`);
+    }
+
+    function updateGlobalStats() {
+      const totalKcal = state.logs.reduce((s, l) => s + Number(l.kcal || 0), 0);
+      const totalMins = state.logs.reduce((s, l) => s + Number(l.duration || 0), 0);
+      document.getElementById('stat-week-kcal').textContent = totalKcal;
+      document.getElementById('stat-week-mins').textContent = totalMins;
+      document.getElementById('stat-week-sessions').textContent = state.logs.length;
+      document.getElementById('stat-db-count').textContent = state.exerciseDb.length;
+      document.getElementById('tab-btn-programme').textContent = `Mes Séances & Programme (${state.workouts.length})`;
+    }
+
+    // ==================== CHRONO DE REPOS ====================
+    function renderTimer() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      document.getElementById('timer-display').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function setTimerPreset(seconds) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerPreset = seconds;
+      timerSeconds = seconds;
+      document.getElementById('timer-toggle-btn').textContent = 'Démarrer';
+      document.getElementById('timer-status-badge').textContent = 'Prêt';
+      document.getElementById('timer-status-badge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-zinc-400';
+      renderTimer();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      const badge = document.getElementById('timer-status-badge');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Reprendre';
+        badge.textContent = 'En pause';
+        return;
+      }
+      if (timerSeconds <= 0) timerSeconds = timerPreset;
+      btn.textContent = 'Pause';
+      badge.textContent = 'En cours...';
+      badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300';
+
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        renderTimer();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = 'Démarrer';
+          badge.textContent = 'Repos terminé !';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+          showToast('⏱️ Temps de repos terminé — Série suivante !');
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      setTimerPreset(timerPreset);
+    }
+
+    // ==================== NAVIGATION ONGLETS ====================
+    function switchMainTab(tabId) {
+      state.activeTab = tabId;
+      ['programme', 'multisport', 'bibliotheque', 'historique'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tabId);
+        const btn = document.getElementById(`tab-btn-${id}`);
+        if (id === tabId) {
+          btn.className = 'tab-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-white text-black';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-[#121215] text-zinc-300 border border-[#27272A] hover:border-zinc-500';
+        }
+      });
+
+      if (tabId === 'multisport') renderMultisportView();
+      if (tabId === 'bibliotheque') renderExerciseLibrary();
+      if (tabId === 'historique') renderHistoryLogs();
+    }
+
+    // ==================== VUE 1 : PROGRAMME & ÉDITION DES SÉANCES ====================
+    function renderWorkoutsList() {
+      const container = document.getElementById('workouts-list-container');
+      if (!state.workouts.find(w => w.id === state.selectedWorkoutId) && state.workouts.length > 0) {
+        state.selectedWorkoutId = state.workouts[0].id;
+      }
+
+      container.innerHTML = state.workouts.map(w => {
+        const isSelected = w.id === state.selectedWorkoutId;
+        const estKcal = calculateCalories(w.met || 6.0, w.duration || 60);
+        const totalSets = w.exercises.reduce((s, e) => s + Number(e.sets || 0), 0);
+        const doneSets = w.exercises.reduce((s, e) => s + Math.min(Number(e.sets || 0), Number(e.doneSets || 0)), 0);
+
+        return `
+          <div onclick="selectWorkout('${w.id}')" class="bento-card p-4 cursor-pointer transition ${isSelected ? 'border-indigo-400/70 bg-[#17171E]' : 'hover:bg-[#16161B]'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-semibold text-white truncate">${escapeHtml(w.title)}</h3>
+                <p class="text-[11px] text-zinc-400 truncate mt-0.5">${escapeHtml(w.focus || 'Musculation')}</p>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 shrink-0">~${estKcal} kcal</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-zinc-500 mt-3 pt-2.5 border-t border-white/5">
+              <span>${w.exercises.length} exos · ${totalSets} séries</span>
+              <span>${w.duration} min · <strong class="text-zinc-300">${doneSets}/${totalSets}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectWorkout(id) {
+      state.selectedWorkoutId = id;
+      saveState();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+    }
+
+    function renderActiveWorkoutDetail() {
+      const container = document.getElementById('active-workout-detail');
+      const w = state.workouts.find(x => x.id === state.selectedWorkoutId);
+      if (!w) {
+        container.innerHTML = `<div class="bento-card p-8 text-center text-sm text-zinc-400">Aucune séance sélectionnée. Cliquez sur « + Séance » pour commencer.</div>`;
+        return;
+      }
+
+      const totalSets = w.exercises.reduce((s, e) => s + Number(e.sets || 0), 0);
+      const doneSets = w.exercises.reduce((s, e) => s + Math.min(Number(e.sets || 0), Number(e.doneSets || 0)), 0);
+      const progressPct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+
+      // Calcul dynamique de la dépense calorique : basé sur la durée de la séance + bonus selon les séries cochées
+      const baseKcal = calculateCalories(w.met || 6.0, w.duration || 60);
+      const activeKcal = doneSets > 0
+        ? Math.max(Math.round(baseKcal * (doneSets / Math.max(1, totalSets))), Math.round(doneSets * 11.5 * (state.userWeight / 72.4)))
+        : baseKcal;
+
+      container.innerHTML = `
+        <div class="bento-card p-5 sm:p-6 space-y-5">
+          <!-- En-tête de la séance éditable -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#222228]">
+            <div class="space-y-1 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <input type="text" value="${escapeHtml(w.title)}" onchange="updateWorkoutMeta('${w.id}', 'title', this.value)" class="bg-transparent text-xl sm:text-2xl font-bold text-white focus:outline-none border-b border-transparent focus:border-indigo-400">
+                <button onclick="duplicateWorkout('${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1A1A20] hover:bg-[#23232A] text-[11px] text-zinc-300" title="Dupliquer cette séance">Dupliquer</button>
+                <button onclick="deleteWorkout('${w.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-[11px] text-rose-400" title="Supprimer cette séance">Supprimer</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-400 pt-1">
+                <span>Focus : <input type="text" value="${escapeHtml(w.focus || '')}" onchange="updateWorkoutMeta('${w.id}', 'focus', this.value)" class="bg-transparent text-zinc-200 border-b border-zinc-800 focus:border-indigo-400 focus:outline-none w-48"></span>
+                <span>·</span>
+                <span>Durée : <input type="number" min="5" max="240" value="${w.duration}" onchange="updateWorkoutMeta('${w.id}', 'duration', Number(this.value))" class="w-12 bg-[#0C0C0E] border border-[#27272A] rounded px-1.5 py-0.5 text-white text-center"> min</span>
+                <span>·</span>
+                <span class="text-emerald-400 font-semibold">Dépense : ~${activeKcal} kcal</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button onclick="openAutoFillModal()" class="px-3.5 py-2 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold transition">
+                Auto-remplir par muscle
+              </button>
+              <button onclick="openWorkoutExerciseModal()" class="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition">
+                + Exercice
+              </button>
+            </div>
+          </div>
+
+          <!-- Barre de progression de la séance en cours & bouton valider -->
+          <div class="p-3.5 rounded-2xl bg-[#0D0D11] border border-[#222229] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-zinc-400">Progression séance : <strong class="text-white">${doneSets} / ${totalSets} séries</strong> (${progressPct}%)</span>
+                <button onclick="resetWorkoutProgress('${w.id}')" class="text-[11px] text-zinc-500 hover:text-zinc-300">Remettre à zéro</button>
+              </div>
+              <div class="w-full h-1.5 bg-[#1C1C22] rounded-full overflow-hidden">
+                <div style="width: ${progressPct}%" class="h-full bg-gradient-to-r from-indigo-400 to-emerald-400 rounded-full transition-all duration-300"></div>
+              </div>
+            </div>
+            <button onclick="validateWorkoutToHistory('${w.id}', ${activeKcal})" class="px-4 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-semibold transition active:scale-95 shrink-0">
+              Terminer & Enregistrer (${activeKcal} kcal) ✓
+            </button>
+          </div>
+
+          <!-- Liste des exercices de la séance -->
+          <div class="space-y-3">
+            ${w.exercises.length === 0 ? `
+              <div class="p-6 rounded-2xl border border-dashed border-[#2A2A32] text-center space-y-2">
+                <p class="text-xs text-zinc-400">Cette séance est vide pour le moment.</p>
+                <div class="flex justify-center gap-2">
+                  <button onclick="openAutoFillModal()" class="px-3.5 py-1.5 rounded-full bg-indigo-500 text-white text-xs font-semibold">Remplir auto par muscle</button>
+                  <button onclick="openWorkoutExerciseModal()" class="px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold">+ Ajouter un exercice</button>
+                </div>
+              </div>
+            ` : w.exercises.map((ex, idx) => {
+              const setsCount = Number(ex.sets) || 3;
+              const doneCount = Math.min(setsCount, Number(ex.doneSets) || 0);
+              const isAllDone = doneCount >= setsCount;
+
+              const setPills = Array.from({ length: setsCount }, (_, sIdx) => {
+                const checked = sIdx < doneCount;
+                return `
+                  <button type="button" onclick="toggleExerciseSet('${w.id}', ${idx}, ${sIdx})" class="w-7 h-7 rounded-lg text-xs font-bold transition flex items-center justify-center ${
+                    checked
+                      ? 'bg-emerald-400 text-black shadow-sm'
+                      : 'bg-[#18181F] hover:bg-[#23232C] border border-[#2C2C35] text-zinc-400'
+                  }">
+                    ${sIdx + 1}
+                  </button>
+                `;
+              }).join('');
+
+              return `
+                <div class="p-4 rounded-2xl bg-[#0D0D11] border ${isAllDone ? 'border-emerald-500/30' : 'border-[#222229]'} transition space-y-2.5">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                    <div class="space-y-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">${escapeHtml(ex.muscle)}</span>
+                        <h4 class="text-sm sm:text-base font-semibold ${isAllDone ? 'text-emerald-300' : 'text-white'}">${escapeHtml(ex.name)}</h4>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
+                        <span class="font-semibold text-white">${setsCount} × ${escapeHtml(ex.reps)}</span>
+                        ${ex.rest ? `<span class="text-zinc-500">· Repos : <span class="text-zinc-300">${escapeHtml(ex.rest)}</span></span>` : ''}
+                        ${ex.warmup ? `<span class="text-amber-300/90 text-[11px] bg-amber-400/10 px-2 py-0.5 rounded">Échauffement : ${escapeHtml(ex.warmup)}</span>` : ''}
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 self-end sm:self-start shrink-0">
+                      <button onclick="moveExercise(${idx}, -1)" class="p-1.5 rounded-lg bg-[#16161C] hover:bg-[#22222A] text-zinc-400 hover:text-white text-xs" title="Monter">↑</button>
+                      <button onclick="moveExercise(${idx}, 1)" class="p-1.5 rounded-lg bg-[#16161C] hover:bg-[#22222A] text-zinc-400 hover:text-white text-xs" title="Descendre">↓</button>
+                      <button onclick="openWorkoutExerciseModal(${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#16161C] hover:bg-[#22222A] text-zinc-200 text-xs font-medium">Éditer</button>
+                      <button onclick="removeExerciseFromWorkout(${idx})" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 text-xs" title="Retirer">✕</button>
+                    </div>
+                  </div>
+
+                  ${ex.notes ? `<p class="text-xs text-zinc-400 bg-[#131318] border border-white/5 rounded-xl px-3 py-2 leading-relaxed">${escapeHtml(ex.notes)}</p>` : ''}
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[11px] text-zinc-500 mr-1">Séries :</span>
+                      ${setPills}
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[11px] text-zinc-500">Charge :</span>
+                      <input type="text" value="${escapeHtml(ex.weight || '')}" placeholder="Ex: 20 kg" onchange="updateExerciseWeight('${w.id}', ${idx}, this.value)" class="w-28 bg-[#15151B] border border-[#27272A] rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-indigo-400">
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateWorkoutMeta(workoutId, field, value) {
+      const w = state.workouts.find(x => x.id === workoutId);
+      if (!w) return;
+      w[field] = value;
+      saveState();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+      showToast('Séance mise à jour');
+    }
+
+    function toggleExerciseSet(workoutId, exIdx, setIdx) {
+      const w = state.workouts.find(x => x.id === workoutId);
+      if (!w || !w.exercises[exIdx]) return;
+      const ex = w.exercises[exIdx];
+      const currentDone = Number(ex.doneSets) || 0;
+      ex.doneSets = (setIdx + 1 === currentDone) ? setIdx : setIdx + 1;
+      saveState();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+
+      // Démarre automatiquement le chrono suggéré si la série est cochée
+      if (ex.doneSets > currentDone && ex.rest) {
+        const restSecs = parseRestToSeconds(ex.rest);
+        if (restSecs > 0) setTimerPreset(restSecs);
+      }
+    }
+
+    function parseRestToSeconds(restStr) {
+      const s = String(restStr).toLowerCase();
+      if (s.includes('3 min') || s.includes('3m')) return 180;
+      if (s.includes('2 min') || s.includes('2m')) return 120;
+      if (s.includes('1m30') || s.includes('90')) return 90;
+      if (s.includes('1 min') || s.includes('1m') || s.includes('60')) return 60;
+      if (s.includes('45')) return 45;
+      if (s.includes('30')) return 30;
+      return 90;
+    }
+
+    function updateExerciseWeight(workoutId, exIdx, val) {
+      const w = state.workouts.find(x => x.id === workoutId);
+      if (!w || !w.exercises[exIdx]) return;
+      w.exercises[exIdx].weight = val.trim();
+      saveState();
+      showToast('Charge enregistrée');
+    }
+
+    function resetWorkoutProgress(workoutId) {
+      const w = state.workouts.find(x => x.id === workoutId);
+      if (!w) return;
+      w.exercises.forEach(e => e.doneSets = 0);
+      saveState();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+      showToast('Séries remises à zéro');
+    }
+
+    function moveExercise(idx, dir) {
+      const w = state.workouts.find(x => x.id === state.selectedWorkoutId);
+      if (!w) return;
+      const target = idx + dir;
+      if (target < 0 || target >= w.exercises.length) return;
+      const temp = w.exercises[idx];
+      w.exercises[idx] = w.exercises[target];
+      w.exercises[target] = temp;
+      saveState();
+      renderActiveWorkoutDetail();
+    }
+
+    function removeExerciseFromWorkout(idx) {
+      const w = state.workouts.find(x => x.id === state.selectedWorkoutId);
+      if (!w) return;
+      w.exercises.splice(idx, 1);
+      saveState();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+      showToast('Exercice retiré de la séance');
+    }
+
+    function openWorkoutExerciseModal(exIdx = null) {
+      const w = state.workouts.find(x => x.id === state.selectedWorkoutId);
+      if (!w) return;
+
+      const picker = document.getElementById('wex-library-picker');
+      picker.innerHTML = `<option value="">-- Sélectionner un exercice de la bibliothèque --</option>` +
+        state.exerciseDb.map(ex => `<option value="${ex.id}">[${escapeHtml(ex.muscle)}] ${escapeHtml(ex.name)}</option>`).join('');
+
+      const muscleSel = document.getElementById('wex-muscle');
+      muscleSel.innerHTML = MUSCLE_GROUPS.map(m => `<option value="${m}">${m}</option>`).join('');
+
+      if (exIdx !== null && w.exercises[exIdx]) {
+        const ex = w.exercises[exIdx];
+        document.getElementById('modal-wex-heading').textContent = 'Modifier l’exercice';
+        document.getElementById('wex-index').value = exIdx;
+        document.getElementById('wex-name').value = ex.name;
+        document.getElementById('wex-muscle').value = MUSCLE_GROUPS.includes(ex.muscle) ? ex.muscle : 'Dos';
+        document.getElementById('wex-sets').value = ex.sets || 3;
+        document.getElementById('wex-reps').value = ex.reps || '8-12';
+        document.getElementById('wex-rest').value = ex.rest || '1m30';
+        document.getElementById('wex-warmup').value = ex.warmup || '';
+        document.getElementById('wex-weight').value = ex.weight || '';
+        document.getElementById('wex-notes').value = ex.notes || '';
+      } else {
+        document.getElementById('modal-wex-heading').textContent = 'Ajouter un exercice à la séance';
+        document.getElementById('wex-index').value = '';
+        document.getElementById('wex-name').value = '';
+        document.getElementById('wex-sets').value = 3;
+        document.getElementById('wex-reps').value = '8-12';
+        document.getElementById('wex-rest').value = '1m30';
+        document.getElementById('wex-warmup').value = '';
+        document.getElementById('wex-weight').value = '';
+        document.getElementById('wex-notes').value = '';
+      }
+      openModal('modal-edit-workout-ex');
+    }
+
+    function fillWexFromLibrary(exId) {
+      const item = state.exerciseDb.find(e => e.id === exId);
+      if (!item) return;
+      document.getElementById('wex-name').value = item.name;
+      if (MUSCLE_GROUPS.includes(item.muscle)) document.getElementById('wex-muscle').value = item.muscle;
+      document.getElementById('wex-sets').value = item.defaultSets || 3;
+      document.getElementById('wex-reps').value = item.defaultReps || '8-12';
+      document.getElementById('wex-rest').value = item.defaultRest || '1m30';
+      document.getElementById('wex-notes').value = item.tip || '';
+    }
+
+    function saveWorkoutExercise(e) {
+      e.preventDefault();
+      const w = state.workouts.find(x => x.id === state.selectedWorkoutId);
+      if (!w) return;
+      const idxStr = document.getElementById('wex-index').value;
+      const payload = {
+        name: document.getElementById('wex-name').value.trim(),
+        muscle: document.getElementById('wex-muscle').value,
+        sets: parseInt(document.getElementById('wex-sets').value, 10) || 3,
+        reps: document.getElementById('wex-reps').value.trim() || '8-12',
+        rest: document.getElementById('wex-rest').value.trim(),
+        warmup: document.getElementById('wex-warmup').value.trim(),
+        weight: document.getElementById('wex-weight').value.trim(),
+        notes: document.getElementById('wex-notes').value.trim(),
+        doneSets: idxStr !== '' ? (w.exercises[Number(idxStr)].doneSets || 0) : 0
+      };
+
+      if (idxStr !== '') {
+        w.exercises[Number(idxStr)] = payload;
+        showToast('Exercice modifié');
+      } else {
+        w.exercises.push(payload);
+        showToast('Exercice ajouté à la séance');
+      }
+      saveState();
+      closeAllModals();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+    }
+
+    function createWorkout(e) {
+      e.preventDefault();
+      const title = document.getElementById('nw-title').value.trim();
+      const focus = document.getElementById('nw-focus').value.trim() || 'Musculation';
+      const duration = parseInt(document.getElementById('nw-duration').value, 10) || 60;
+      const met = parseFloat(document.getElementById('nw-met').value) || 6.2;
+
+      const checkedMuscles = Array.from(document.querySelectorAll('input[name="nw-muscle"]:checked')).map(cb => cb.value);
+      const generatedExercises = [];
+
+      checkedMuscles.forEach(m => {
+        const pool = state.exerciseDb.filter(ex => ex.muscle === m);
+        pool.slice(0, 2).forEach(ex => {
+          generatedExercises.push({
+            name: ex.name,
+            muscle: ex.muscle,
+            sets: ex.defaultSets || 3,
+            reps: ex.defaultReps || '8-12',
+            rest: ex.defaultRest || '1m30',
+            warmup: '',
+            weight: '',
+            notes: ex.tip || '',
+            doneSets: 0
+          });
+        });
+      });
+
+      const newId = 'w_' + Date.now();
+      state.workouts.push({
+        id: newId,
+        title,
+        focus,
+        duration,
+        met,
+        exercises: generatedExercises
+      });
+      state.selectedWorkoutId = newId;
+      saveState();
+      closeAllModals();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+      showToast(`Séance « ${title} » créée`);
+    }
+
+    function duplicateWorkout(id) {
+      const orig = state.workouts.find(w => w.id === id);
+      if (!orig) return;
+      const copy = JSON.parse(JSON.stringify(orig));
+      copy.id = 'w_' + Date.now();
+      copy.title = orig.title + ' (copie)';
+      copy.exercises.forEach(e => e.doneSets = 0);
+      state.workouts.push(copy);
+      state.selectedWorkoutId = copy.id;
+      saveState();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+      showToast('Séance dupliquée');
+    }
+
+    function deleteWorkout(id) {
+      if (state.workouts.length <= 1) {
+        showToast('Garde au moins une séance dans ton programme', 'error');
+        return;
+      }
+      state.workouts = state.workouts.filter(w => w.id !== id);
+      state.selectedWorkoutId = state.workouts[0].id;
+      saveState();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+      showToast('Séance supprimée');
+    }
+
+    function openAutoFillModal() {
+      const list = document.getElementById('autofill-muscles-list');
+      list.innerHTML = MUSCLE_GROUPS.map(m => `
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#0C0C0E] border border-[#27272A] hover:border-indigo-400/50 cursor-pointer text-xs text-zinc-200">
+          <input type="checkbox" name="af-muscle" value="${m}" class="accent-indigo-500 rounded">
+          <span>${m}</span>
+        </label>
+      `).join('');
+      openModal('modal-autofill');
+    }
+
+    function applyAutoFillMuscles(e) {
+      e.preventDefault();
+      const w = state.workouts.find(x => x.id === state.selectedWorkoutId);
+      if (!w) return;
+      const selected = Array.from(document.querySelectorAll('input[name="af-muscle"]:checked')).map(cb => cb.value);
+      const countPerMuscle = parseInt(document.getElementById('autofill-count-per-muscle').value, 10) || 2;
+
+      if (selected.length === 0) {
+        showToast('Sélectionne au moins un muscle', 'error');
+        return;
+      }
+
+      let added = 0;
+      selected.forEach(muscle => {
+        const existingNames = new Set(w.exercises.map(ex => ex.name));
+        const candidates = state.exerciseDb.filter(ex => ex.muscle === muscle && !existingNames.has(ex.name));
+        const fallback = state.exerciseDb.filter(ex => ex.muscle === muscle);
+        const pool = candidates.length >= countPerMuscle ? candidates : fallback;
+
+        // Mélange léger pour varier les propositions
+        const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, countPerMuscle);
+        shuffled.forEach(ex => {
+          w.exercises.push({
+            name: ex.name,
+            muscle: ex.muscle,
+            sets: ex.defaultSets || 3,
+            reps: ex.defaultReps || '8-12',
+            rest: ex.defaultRest || '1m30',
+            warmup: '',
+            weight: '',
+            notes: ex.tip || '',
+            doneSets: 0
+          });
+          added++;
+        });
+      });
+
+      saveState();
+      closeAllModals();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+      showToast(`${added} exercice(s) ajouté(s) automatiquement`);
+    }
+
+    function validateWorkoutToHistory(workoutId, kcal) {
+      const w = state.workouts.find(x => x.id === workoutId);
+      if (!w) return;
+      const doneSets = w.exercises.reduce((s, e) => s + Math.min(Number(e.sets || 0), Number(e.doneSets || 0)), 0);
+      const totalSets = w.exercises.reduce((s, e) => s + Number(e.sets || 0), 0);
+
+      state.logs.unshift({
+        id: 'log_' + Date.now(),
+        date: new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }),
+        title: w.title,
+        category: 'Musculation',
+        duration: w.duration || 60,
+        kcal: kcal,
+        note: doneSets > 0 ? `${doneSets}/${totalSets} séries validées` : `${w.exercises.length} exercices`
+      });
+
+      saveState();
+      showToast(`Séance validée (+${kcal} kcal dépensées)`);
+    }
+
+    // ==================== VUE 2 : AUTRES SPORTS & CALCULATEUR ====================
+    function renderMultisportView() {
+      document.getElementById('calc-weight-label').textContent = `${state.userWeight.toFixed(1).replace('.', ',')} kg`;
+      const sel = document.getElementById('calc-sport-select');
+      sel.innerHTML = state.sportsList.map(sp => `<option value="${sp.id}">${sp.icon || '🏅'} ${escapeHtml(sp.name)} (MET ${sp.met})</option>`).join('');
+
+      const grid = document.getElementById('sports-cards-grid');
+      grid.innerHTML = state.sportsList.map(sp => {
+        const kcal60 = calculateCalories(sp.met, 60);
+        return `
+          <button onclick="selectSportInCalculator('${sp.id}')" class="p-3.5 rounded-2xl bg-[#0D0D11] hover:bg-[#16161D] border border-[#222229] hover:border-emerald-500/40 text-left transition flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-lg">${sp.icon || '🏅'}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-white/5 text-zinc-400">${escapeHtml(sp.category || 'Sport')}</span>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-white truncate">${escapeHtml(sp.name)}</div>
+              <div class="text-[11px] text-emerald-400 font-medium mt-0.5">~${kcal60} kcal / heure</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      recomputeSportCalories();
+    }
+
+    function selectSportInCalculator(sportId) {
+      document.getElementById('calc-sport-select').value = sportId;
+      recomputeSportCalories();
+    }
+
+    function recomputeSportCalories() {
+      const sportId = document.getElementById('calc-sport-select').value;
+      const sp = state.sportsList.find(s => s.id === sportId) || state.sportsList[0];
+      if (!sp) return;
+      const duration = parseInt(document.getElementById('calc-duration-range').value, 10) || 60;
+      const intensity = parseFloat(document.getElementById('calc-intensity-select').value) || 1.0;
+
+      const kcal = calculateCalories(sp.met, duration, intensity);
+      document.getElementById('calc-result-kcal').textContent = kcal;
+      document.getElementById('calc-formula-detail').textContent = `MET ${sp.met} · ${state.userWeight} kg · ${duration} min · coeff. ×${intensity}`;
+    }
+
+    function logOtherSportSession() {
+      const sportId = document.getElementById('calc-sport-select').value;
+      const sp = state.sportsList.find(s => s.id === sportId);
+      if (!sp) return;
+      const duration = parseInt(document.getElementById('calc-duration-range').value, 10) || 60;
+      const intensity = parseFloat(document.getElementById('calc-intensity-select').value) || 1.0;
+      const note = document.getElementById('calc-sport-note').value.trim();
+      const kcal = calculateCalories(sp.met, duration, intensity);
+
+      state.logs.unshift({
+        id: 'log_' + Date.now(),
+        date: new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }),
+        title: `${sp.icon || '🏅'} ${sp.name}`,
+        category: sp.category || 'Multisport',
+        duration,
+        kcal,
+        note: note || `Intensité ×${intensity}`
+      });
+
+      document.getElementById('calc-sport-note').value = '';
+      saveState();
+      showToast(`${sp.name} enregistré (+${kcal} kcal)`);
+    }
+
+    function quickLogOtherSport(e) {
+      e.preventDefault();
+      const sportId = document.getElementById('qos-sport').value;
+      const sp = state.sportsList.find(s => s.id === sportId);
+      const duration = parseInt(document.getElementById('qos-duration').value, 10) || 60;
+      const intensity = parseFloat(document.getElementById('qos-intensity').value) || 1.0;
+      const note = document.getElementById('qos-note').value.trim();
+      const kcal = calculateCalories(sp.met, duration, intensity);
+
+      state.logs.unshift({
+        id: 'log_' + Date.now(),
+        date: new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }),
+        title: `${sp.icon || '🏅'} ${sp.name}`,
+        category: sp.category || 'Multisport',
+        duration,
+        kcal,
+        note: note || `${duration} min`
+      });
+
+      saveState();
+      closeAllModals();
+      showToast(`${sp.name} validé (+${kcal} kcal)`);
+    }
+
+    function updateQuickSportPreview() {
+      const sportId = document.getElementById('qos-sport').value;
+      const sp = state.sportsList.find(s => s.id === sportId) || state.sportsList[0];
+      const duration = parseInt(document.getElementById('qos-duration').value, 10) || 60;
+      const intensity = parseFloat(document.getElementById('qos-intensity').value) || 1.0;
+      if (!sp) return;
+      document.getElementById('qos-kcal-preview').textContent = `${calculateCalories(sp.met, duration, intensity)} kcal`;
+    }
+
+    function createCustomSportType(e) {
+      e.preventDefault();
+      const name = document.getElementById('nst-name').value.trim();
+      const met = parseFloat(document.getElementById('nst-met').value) || 6.5;
+      if (!name) return;
+
+      state.sportsList.push({
+        id: 'sp_' + Date.now(),
+        name,
+        met,
+        category: 'Perso',
+        icon: '⚡'
+      });
+      saveState();
+      closeAllModals();
+      renderMultisportView();
+      showToast(`Sport « ${name} » ajouté`);
+    }
+
+    // ==================== VUE 3 : BIBLIOTHÈQUE D'EXERCICES ====================
+    function renderExerciseLibrary() {
+      const filterSel = document.getElementById('lib-muscle-filter');
+      if (filterSel.options.length === 0) {
+        filterSel.innerHTML = `<option value="ALL">Tous les muscles (${state.exerciseDb.length})</option>` +
+          MUSCLE_GROUPS.map(m => `<option value="${m}">${m}</option>`).join('');
+      }
+
+      const muscle = filterSel.value || 'ALL';
+      const q = (document.getElementById('lib-search-input').value || '').toLowerCase().trim();
+      const grid = document.getElementById('exercise-library-grid');
+
+      const list = state.exerciseDb.filter(ex => {
+        const matchM = muscle === 'ALL' || ex.muscle === muscle;
+        const matchQ = !q || ex.name.toLowerCase().includes(q) || (ex.tip || '').toLowerCase().includes(q);
+        return matchM && matchQ;
+      });
+
+      grid.innerHTML = list.map(ex => `
+        <div class="p-4 rounded-2xl bg-[#0D0D11] border border-[#222229] flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">${escapeHtml(ex.muscle)}</span>
+              <span class="text-[11px] text-zinc-500">${ex.defaultSets || 3} × ${escapeHtml(ex.defaultReps || '8-12')}</span>
+            </div>
+            <h4 class="text-sm font-semibold text-white">${escapeHtml(ex.name)}</h4>
+            ${ex.tip ? `<p class="text-xs text-zinc-400 mt-1 leading-relaxed">${escapeHtml(ex.tip)}</p>` : ''}
+          </div>
+          <button onclick="quickAddLibraryExToActiveWorkout('${ex.id}')" class="w-full py-2 rounded-xl bg-[#18181F] hover:bg-white hover:text-black text-zinc-200 text-xs font-semibold transition">
+            + Ajouter à la séance active
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function quickAddLibraryExToActiveWorkout(exId) {
+      const ex = state.exerciseDb.find(e => e.id === exId);
+      const w = state.workouts.find(x => x.id === state.selectedWorkoutId);
+      if (!ex || !w) return;
+
+      w.exercises.push({
+        name: ex.name,
+        muscle: ex.muscle,
+        sets: ex.defaultSets || 3,
+        reps: ex.defaultReps || '8-12',
+        rest: ex.defaultRest || '1m30',
+        warmup: '',
+        weight: '',
+        notes: ex.tip || '',
+        doneSets: 0
+      });
+      saveState();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+      showToast(`Ajouté dans « ${w.title} »`);
+    }
+
+    function createCustomExercise(e) {
+      e.preventDefault();
+      const name = document.getElementById('nex-name').value.trim();
+      const muscle = document.getElementById('nex-muscle').value;
+      const repStr = document.getElementById('nex-default-reps').value.trim() || '3 × 8-12';
+      const tip = document.getElementById('nex-tip').value.trim();
+      if (!name) return;
+
+      state.exerciseDb.unshift({
+        id: 'ex_custom_' + Date.now(),
+        name,
+        muscle,
+        defaultSets: 3,
+        defaultReps: repStr.replace(/^3\s*[×x]\s*/i, ''),
+        defaultRest: '1m30',
+        tip
+      });
+
+      document.getElementById('nex-name').value = '';
+      document.getElementById('nex-tip').value = '';
+      saveState();
+      closeAllModals();
+      renderExerciseLibrary();
+      showToast(`Exercice « ${name} » ajouté à la base`);
+    }
+
+    // ==================== VUE 4 : HISTORIQUE ====================
+    function renderHistoryLogs() {
+      const container = document.getElementById('history-logs-container');
+      if (state.logs.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-500 py-6 text-center">Aucune séance enregistrée pour l'instant.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.logs.map(log => `
+        <div class="p-4 rounded-2xl bg-[#0D0D11] border border-[#222229] flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-zinc-500">${escapeHtml(log.date)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-white/5 text-zinc-300">${escapeHtml(log.category)}</span>
+            </div>
+            <h4 class="text-sm font-semibold text-white truncate mt-0.5">${escapeHtml(log.title)}</h4>
+            <p class="text-xs text-zinc-400 truncate">${escapeHtml(log.note || '')}</p>
+          </div>
+          <div class="flex items-center gap-4 shrink-0">
+            <div class="text-right">
+              <div class="text-sm font-bold text-emerald-400">${log.kcal} kcal</div>
+              <div class="text-[11px] text-zinc-500">${log.duration} min</div>
+            </div>
+            <button onclick="deleteLog('${log.id}')" class="text-zinc-600 hover:text-rose-400 text-xs p-1">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteLog(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      saveState();
+      renderHistoryLogs();
+      showToast('Entrée supprimée');
+    }
+
+    function clearHistoryLogs() {
+      state.logs = [];
+      saveState();
+      renderHistoryLogs();
+      showToast('Historique vidé');
+    }
+
+    // ==================== MODALES & EXPORT JSON ====================
+    function openModal(id) {
+      if (id === 'modal-new-workout') {
+        document.getElementById('nw-muscles-checkboxes').innerHTML = MUSCLE_GROUPS.map(m => `
+          <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0C0C0E] border border-[#27272A] text-[11px] text-zinc-300 cursor-pointer">
+            <input type="checkbox" name="nw-muscle" value="${m}" class="accent-indigo-500">
+            <span>${m}</span>
+          </label>
+        `).join('');
+      }
+      if (id === 'modal-new-exercise') {
+        document.getElementById('nex-muscle').innerHTML = MUSCLE_GROUPS.map(m => `<option value="${m}">${m}</option>`).join('');
+      }
+      if (id === 'modal-other-sport') {
+        document.getElementById('qos-sport').innerHTML = state.sportsList.map(sp => `<option value="${sp.id}">${sp.icon || '🏅'} ${escapeHtml(sp.name)}</option>`).join('');
+        updateQuickSportPreview();
+      }
+
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('modal-backdrop').classList.add('flex');
+      document.querySelectorAll('.modal-box').forEach(b => b.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeAllModals() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('modal-backdrop').classList.remove('flex');
+      document.querySelectorAll('.modal-box').forEach(b => b.classList.add('hidden'));
+    }
+
+    function exportSportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kaizen-sport-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Fichier kaizen-sport.json téléchargé');
+    }
+
+    function importSportJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.workouts) {
+            showToast('Fichier JSON invalide', 'error');
+            return;
+          }
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...imported };
+          saveState();
+          document.getElementById('user-weight-input').value = state.userWeight;
+          renderWorkoutsList();
+          renderActiveWorkoutDetail();
+          closeAllModals();
+          showToast('Données sport importées');
+        } catch (err) {
+          showToast('Erreur lecture JSON', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetSportDefaults() {
+      localStorage.removeItem(SPORT_STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      document.getElementById('user-weight-input').value = state.userWeight;
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+      closeAllModals();
+      showToast('Programme réinitialisé');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('user-weight-input').value = state.userWeight;
+      updateGlobalStats();
+      renderTimer();
+      renderWorkoutsList();
+      renderActiveWorkoutDetail();
+    });
+  </script>
+</body>
+</html>
