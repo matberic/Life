@@ -143,7 +143,7 @@
       <!-- TOP BAR MOBILE -->
       <div class="flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-[#1C1C20]">
         <div class="flex items-center gap-2">
-          <span class="text-lg font-bold tracking-tight text-white">Kaizen</span>
+          <span class="text-lg font-bold tracking-tight text-white">Life</span>
           <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/10 text-sky-300">1%</span>
         </div>
         <div class="flex items-center gap-2">
@@ -1099,7 +1099,7 @@
                   ` : `
                     <div class="text-[11px] font-medium text-emerald-400 mb-1">Journée complétée</div>
                     <p class="text-sm font-semibold text-white">100 % validé</p>
-                    <p class="text-xs text-zinc-400 mb-3">Beau rythme Kaizen aujourd'hui.</p>
+                    <p class="text-xs text-zinc-400 mb-3">Beau rythme aujourd'hui.</p>
                     <button onclick="openTaskModal()" class="w-full py-2 px-3 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-medium transition">+ Ajouter un bonus</button>
                   `}
                 </div>
@@ -1476,7 +1476,7 @@
               <p class="text-xs text-amber-300 mt-1">Objectif : ${state.weight.goal} kg</p>
             </div>
             <div class="bento-card p-6">
-              <span class="text-xs text-zinc-400">Score Kaizen du jour</span>
+              <span class="text-xs text-zinc-400">Score du jour</span>
               <div class="text-3xl font-bold text-white mt-2">${Math.round((state.tasks.filter(t => t.done).length / Math.max(1, state.tasks.length)) * 100)}%</div>
               <p class="text-xs text-sky-400 mt-1">+1% chaque jour</p>
             </div>
@@ -1515,7 +1515,7 @@
       if (tab === 'succes') {
         const doneCount = state.tasks.filter(t => t.done).length;
         const badges = [
-          { title: 'Premier pas Kaizen', desc: 'Compléter au moins 5 tâches dans la journée', unlocked: doneCount >= 5 },
+          { title: 'Premier pas', desc: 'Compléter au moins 5 tâches dans la journée', unlocked: doneCount >= 5 },
           { title: 'Sommeil réparateur', desc: 'Enregistrer une nuit de plus de 7 heures', unlocked: state.sleep.hours >= 7 },
           { title: 'Architecte Perso', desc: 'Créer au moins un bloc personnalisé sur mesure', unlocked: state.customModules.length >= 1 },
           { title: 'Journée Parfaite 100%', desc: 'Valider 100 % des tâches du jour', unlocked: doneCount === state.tasks.length && state.tasks.length > 0 }
