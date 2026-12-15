@@ -1,0 +1,289 @@
+{
+  "userName": "Elouan",
+  "activeTab": "donnees",
+  "customFoods": [],
+  "sleep": {
+    "hours": 7,
+    "minutes": 20,
+    "bedtime": "00:10",
+    "waketime": "07:30",
+    "quality": "Bonne",
+    "history": [
+      6.5,
+      6.8,
+      7.1,
+      6.4,
+      7,
+      6.9,
+      7.33
+    ]
+  },
+  "weight": {
+    "current": 72.4,
+    "goal": 71.5,
+    "deltaWeek": -0.3,
+    "history": [
+      73.1,
+      72.9,
+      72.8,
+      72.7,
+      72.6,
+      72.5,
+      72.4
+    ]
+  },
+  "suggestion": {
+    "dismissed": false,
+    "accepted": false,
+    "text": "Couché après minuit 5 soirs sur 7. Avancer « Écrans coupés » de 23:30 à 23:15 ?",
+    "targetTaskId": "t7",
+    "newTime": "23:15"
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "name": "Réveil",
+      "meta": "Levé à 7:30",
+      "time": "07:30",
+      "done": true,
+      "isSport": false
+    },
+    {
+      "id": "t2",
+      "name": "Café, le dernier",
+      "meta": "Avant 14 h",
+      "time": "09:00",
+      "done": true,
+      "isSport": false
+    },
+    {
+      "id": "t3",
+      "name": "Gamelle",
+      "meta": "≈ 620 kcal",
+      "time": "12:30",
+      "done": true,
+      "isSport": false
+    },
+    {
+      "id": "t4",
+      "name": "Eau · 1,5 L",
+      "meta": "6 verres",
+      "time": "16:00",
+      "done": true,
+      "isSport": false
+    },
+    {
+      "id": "t5",
+      "name": "Sport · Haut du corps",
+      "meta": "45 min",
+      "time": "18:30",
+      "done": true,
+      "isSport": true
+    },
+    {
+      "id": "t6",
+      "name": "Anglais",
+      "meta": "15 min",
+      "time": "21:00",
+      "done": true,
+      "isSport": false
+    },
+    {
+      "id": "t7",
+      "name": "Écrans coupés",
+      "meta": "Téléphone hors de la chambre",
+      "time": "23:30",
+      "done": false,
+      "isSport": false
+    }
+  ],
+  "weather": {
+    "city": "La Fouillouse",
+    "lat": 45.5028,
+    "lon": 4.3078,
+    "temp": 11,
+    "condition": "Ciel dégagé",
+    "feelsLike": 9,
+    "min": 4,
+    "max": 11,
+    "updatedAt": "14:04",
+    "hourly": [
+      {
+        "label": "Maint.",
+        "temp": 11,
+        "code": 0
+      },
+      {
+        "label": "15 h",
+        "temp": 11,
+        "code": 1
+      },
+      {
+        "label": "16 h",
+        "temp": 11,
+        "code": 0
+      },
+      {
+        "label": "17 h",
+        "temp": 9,
+        "code": 0
+      },
+      {
+        "label": "18 h",
+        "temp": 7,
+        "code": 0
+      },
+      {
+        "label": "19 h",
+        "temp": 6,
+        "code": 0
+      }
+    ]
+  },
+  "meals": {
+    "goalKcal": 2100,
+    "items": [
+      {
+        "id": "m1",
+        "type": "Petit-déj",
+        "desc": "Skyr, flocons d’avoine, banane",
+        "kcal": 389,
+        "protein": 23.9,
+        "carbs": 60.6,
+        "fat": 4.2,
+        "ingredients": [
+          {
+            "foodId": "fr20",
+            "name": "Skyr nature 0%",
+            "displayQty": "150 g",
+            "kcal": 95,
+            "p": 15.8,
+            "g": 6,
+            "l": 0.3
+          },
+          {
+            "foodId": "fc9",
+            "name": "Flocons d’avoine secs",
+            "displayQty": "50 g",
+            "kcal": 186,
+            "p": 6.8,
+            "g": 30,
+            "l": 3.5
+          },
+          {
+            "foodId": "frt1",
+            "name": "Banane",
+            "displayQty": "1 banane moyenne (120g)",
+            "kcal": 108,
+            "p": 1.3,
+            "g": 24.6,
+            "l": 0.4
+          }
+        ]
+      },
+      {
+        "id": "m2",
+        "type": "Midi",
+        "desc": "Blanc de poulet, riz basmati cuit, brocoli",
+        "kcal": 603,
+        "protein": 59.7,
+        "carbs": 67.6,
+        "fat": 7.1,
+        "ingredients": [
+          {
+            "foodId": "vp1",
+            "name": "Blanc de poulet / filet (cuit)",
+            "displayQty": "160 g",
+            "kcal": 264,
+            "p": 49.6,
+            "g": 0,
+            "l": 5.8
+          },
+          {
+            "foodId": "fcu1",
+            "name": "Riz basmati / blanc cuit",
+            "displayQty": "220 g",
+            "kcal": 286,
+            "p": 5.9,
+            "g": 61.6,
+            "l": 0.7
+          },
+          {
+            "foodId": "leg1",
+            "name": "Brocoli cuit / vapeur",
+            "displayQty": "150 g",
+            "kcal": 53,
+            "p": 4.2,
+            "g": 6,
+            "l": 0.6
+          }
+        ]
+      }
+    ]
+  },
+  "customModules": [
+    {
+      "id": "mod1",
+      "type": "budget",
+      "title": "Budget Week-end Milan · San Siro",
+      "current": 240,
+      "target": 400,
+      "unit": "€",
+      "note": "Transport + billet Secondo Anello"
+    }
+  ],
+  "workouts": [
+    {
+      "id": "w1",
+      "day": "Mardi",
+      "time": "18:30",
+      "title": "Haut du corps · Poussée",
+      "duration": "45 min",
+      "intensity": "Soutenue",
+      "status": "Fait",
+      "notes": "Développé couché 4x8, dips 3x12, élévations latérales 4x15"
+    },
+    {
+      "id": "w2",
+      "day": "Mercredi",
+      "time": "18:30",
+      "title": "Bas du corps & Gainage",
+      "duration": "50 min",
+      "intensity": "Haute",
+      "status": "Prévu",
+      "notes": "Squat 4x8, fentes marchées 3x12/jambe, planche 3x60s"
+    },
+    {
+      "id": "w3",
+      "day": "Vendredi",
+      "time": "18:00",
+      "title": "Full Body / Cardio",
+      "duration": "40 min",
+      "intensity": "Modérée",
+      "status": "Prévu",
+      "notes": "Rowing ou course 20 min + tractions & pompes"
+    }
+  ],
+  "weeklyGoals": [
+    {
+      "id": "wg1",
+      "label": "5 séances de sport validées",
+      "done": false
+    },
+    {
+      "id": "wg2",
+      "label": "Dormir au moins 7h15 en moyenne",
+      "done": true
+    },
+    {
+      "id": "wg3",
+      "label": "Respecter le budget repas semaine",
+      "done": true
+    },
+    {
+      "id": "wg4",
+      "label": "2h de veille / lab cybersécurité",
+      "done": false
+    }
+  ]
+}
