@@ -56,7 +56,6 @@
       background: #3F3F46;
     }
 
-    /* Fond artistique irisé / fluide inspiré de la carte Kaizen */
     .hero-fluid-bg {
       background: radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.16), transparent 42%),
                   radial-gradient(circle at 75% 30%, rgba(168, 85, 247, 0.18), transparent 48%),
@@ -66,7 +65,6 @@
       overflow: hidden;
     }
 
-    /* Barre de calories dégradée */
     .calorie-gradient {
       background: linear-gradient(90deg, #60A5FA 0%, #34D399 45%, #FBBF24 75%, #FB7185 100%);
     }
@@ -287,7 +285,7 @@
       </form>
     </div>
 
-    <!-- 4. Modal Compositeur / Éditeur de Repas avec Base de 120+ Aliments & Calcul Auto -->
+    <!-- 4. Modal Compositeur / Éditeur de Repas avec Base d'Aliments & Calcul Auto -->
     <div id="modal-meal" class="modal-box hidden bento-card w-full max-w-2xl p-5 sm:p-6 bg-[#141418] border-[#2C2C32] animate-pop my-auto max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#222228]">
         <div>
@@ -316,18 +314,16 @@
           </div>
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Objectif jour (kcal)</label>
-            <input type="number" min="800" max="6000" id="input-meal-goal" onchange="recomputeMealDraft()" class="w-full bg-[#0C0C0E] border border-[#27272D] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
+            <input type="number" min="800" max="6000" id="input-meal-goal" class="w-full bg-[#0C0C0E] border border-[#27272D] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
           </div>
         </div>
 
-        <!-- Sélecteur Base Aliments -->
         <div class="p-4 rounded-2xl bg-[#0D0D10] border border-[#23232A] space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span class="text-xs font-semibold text-white">Ajouter un aliment depuis la base (<span id="food-db-count">0</span> aliments)</span>
             <button type="button" onclick="toggleCustomFoodCreator()" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium self-start sm:self-auto">+ Créer un nouvel aliment</button>
           </div>
 
-          <!-- Création d'aliment personnalisé -->
           <div id="custom-food-box" class="hidden p-3 rounded-xl bg-[#15151A] border border-sky-500/30 space-y-2.5">
             <p class="text-[11px] font-semibold text-sky-300">Nouvel aliment (valeurs pour 100 g)</p>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -368,15 +364,12 @@
           <p id="food-portion-hint" class="text-[11px] text-zinc-500"></p>
         </div>
 
-        <!-- Liste des ingrédients du repas en cours -->
         <div>
           <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
             <span>Ingrédients du repas</span>
             <span id="meal-draft-macros" class="font-semibold text-white">0 kcal · P: 0g · G: 0g · L: 0g</span>
           </div>
-          <div id="meal-ingredients-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
-            <!-- Injecté dynamiquement -->
-          </div>
+          <div id="meal-ingredients-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
         </div>
 
         <div class="flex justify-between items-center pt-3 border-t border-[#222228]">
@@ -459,14 +452,15 @@
       </form>
     </div>
 
+  </div>
+
   <!-- ==================== LOGIQUE APPLICATION & BASE ALIMENTS ==================== -->
   <script>
     const STORAGE_KEY = 'kaizen_personal_dashboard_v3';
+    const SPORT_PAGE_URL = './kaizen-sport.html';
 
-    // Base alimentaire complète (260+ aliments courants en France)
-    // Valeurs nutritionnelles exprimées pour 100g ou 100ml + poidsPortion (g/ml) & uniteDefaut ('g', 'ml', 'portion')
     const BASE_FOODS = [
-      // 1. PETIT-DÉJ & SUCRÉ (26)
+      // 1. PETIT-DÉJ & SUCRÉ
       { id: 'pd1', nom: 'Brioche tranchée nature', categorie: 'Petit-déj & Sucré', kcal: 345, prot: 8.2, gluc: 52.0, lip: 11.2, uniteDefaut: 'portion', poidsPortion: 35, labelPortion: 'tranche (35g)' },
       { id: 'pd2', nom: 'Brioche tressée / Vendéenne', categorie: 'Petit-déj & Sucré', kcal: 358, prot: 8.0, gluc: 51.5, lip: 12.8, uniteDefaut: 'portion', poidsPortion: 40, labelPortion: 'tranche (40g)' },
       { id: 'pd3', nom: 'Pain de mie complet', categorie: 'Petit-déj & Sucré', kcal: 247, prot: 9.5, gluc: 43.0, lip: 3.5, uniteDefaut: 'portion', poidsPortion: 30, labelPortion: 'tranche (30g)' },
@@ -494,7 +488,7 @@
       { id: 'pd25', nom: 'Papillotes de Noël assorties', categorie: 'Petit-déj & Sucré', kcal: 525, prot: 5.2, gluc: 56.0, lip: 30.5, uniteDefaut: 'portion', poidsPortion: 11, labelPortion: 'papillote (11g)' },
       { id: 'pd26', nom: 'Barre chocolatée (Kinder Bueno / Snickers / Mars)', categorie: 'Petit-déj & Sucré', kcal: 488, prot: 6.5, gluc: 54.0, lip: 26.5, uniteDefaut: 'portion', poidsPortion: 43, labelPortion: 'barre (43g)' },
 
-      // 2. FÉCULENTS CRUS & SECS (16)
+      // 2. FÉCULENTS CRUS & SECS
       { id: 'fc1', nom: 'Riz basmati cru (sec)', categorie: 'Féculents crus & secs', kcal: 354, prot: 8.2, gluc: 78.0, lip: 0.7, uniteDefaut: 'g', poidsPortion: 75, labelPortion: 'portion crue (75g)' },
       { id: 'fc2', nom: 'Riz blanc long / thaï cru (sec)', categorie: 'Féculents crus & secs', kcal: 358, prot: 7.1, gluc: 79.5, lip: 0.6, uniteDefaut: 'g', poidsPortion: 75, labelPortion: 'portion crue (75g)' },
       { id: 'fc3', nom: 'Riz complet cru (sec)', categorie: 'Féculents crus & secs', kcal: 350, prot: 7.6, gluc: 73.0, lip: 2.6, uniteDefaut: 'g', poidsPortion: 75, labelPortion: 'portion crue (75g)' },
@@ -512,7 +506,7 @@
       { id: 'fc15', nom: 'Pommes de terre crues', categorie: 'Féculents crus & secs', kcal: 77, prot: 2.0, gluc: 17.0, lip: 0.1, uniteDefaut: 'g', poidsPortion: 200, labelPortion: 'portion (200g)' },
       { id: 'fc16', nom: 'Patate douce crue', categorie: 'Féculents crus & secs', kcal: 86, prot: 1.6, gluc: 20.1, lip: 0.1, uniteDefaut: 'g', poidsPortion: 200, labelPortion: 'portion (200g)' },
 
-      // 3. FÉCULENTS CUISINÉS & PAIN (20)
+      // 3. FÉCULENTS CUISINÉS & PAIN
       { id: 'fcu1', nom: 'Riz basmati / blanc cuit', categorie: 'Féculents cuisinés & Pain', kcal: 130, prot: 2.7, gluc: 28.0, lip: 0.3, uniteDefaut: 'g', poidsPortion: 200, labelPortion: 'assiette (200g)' },
       { id: 'fcu2', nom: 'Riz complet cuit', categorie: 'Féculents cuisinés & Pain', kcal: 123, prot: 2.6, gluc: 25.6, lip: 0.9, uniteDefaut: 'g', poidsPortion: 200, labelPortion: 'assiette (200g)' },
       { id: 'fcu3', nom: 'Riz cantonais', categorie: 'Féculents cuisinés & Pain', kcal: 168, prot: 5.5, gluc: 24.5, lip: 5.2, uniteDefaut: 'g', poidsPortion: 250, labelPortion: 'barquette (250g)' },
@@ -534,7 +528,7 @@
       { id: 'fcu19', nom: 'Tortilla wrap blé', categorie: 'Féculents cuisinés & Pain', kcal: 308, prot: 8.3, gluc: 51.5, lip: 7.0, uniteDefaut: 'portion', poidsPortion: 60, labelPortion: 'galette (60g)' },
       { id: 'fcu20', nom: 'Pain burger brioché', categorie: 'Féculents cuisinés & Pain', kcal: 315, prot: 9.5, gluc: 52.0, lip: 7.2, uniteDefaut: 'portion', poidsPortion: 65, labelPortion: 'pain burger (65g)' },
 
-      // 4. VIANDES, POISSONS & ŒUFS (26)
+      // 4. VIANDES, POISSONS & ŒUFS
       { id: 'vp1', nom: 'Blanc de poulet / filet (cuit)', categorie: 'Viandes, Poissons & Œufs', kcal: 165, prot: 31.0, gluc: 0.0, lip: 3.6, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'filet (150g)' },
       { id: 'vp2', nom: 'Cuisse de poulet rôtie (sans peau)', categorie: 'Viandes, Poissons & Œufs', kcal: 185, prot: 26.5, gluc: 0.0, lip: 8.5, uniteDefaut: 'g', poidsPortion: 160, labelPortion: 'cuisse (160g)' },
       { id: 'vp3', nom: 'Aiguillettes de poulet', categorie: 'Viandes, Poissons & Œufs', kcal: 152, prot: 29.5, gluc: 0.2, lip: 3.2, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'portion (150g)' },
@@ -562,7 +556,7 @@
       { id: 'vp25', nom: 'Tofu nature ferme', categorie: 'Viandes, Poissons & Œufs', kcal: 115, prot: 12.5, gluc: 1.5, lip: 6.5, uniteDefaut: 'g', poidsPortion: 125, labelPortion: 'bloc (125g)' },
       { id: 'vp26', nom: 'Whey protéine en poudre', categorie: 'Viandes, Poissons & Œufs', kcal: 390, prot: 78.0, gluc: 6.0, lip: 6.5, uniteDefaut: 'portion', poidsPortion: 30, labelPortion: 'scoop (30g)' },
 
-      // 5. CHARCUTERIE (14)
+      // 5. CHARCUTERIE
       { id: 'ch1', nom: 'Jambon blanc découenné dégraissé', categorie: 'Charcuterie', kcal: 112, prot: 21.0, gluc: 0.6, lip: 2.8, uniteDefaut: 'portion', poidsPortion: 40, labelPortion: 'tranche (40g)' },
       { id: 'ch2', nom: 'Blanc de poulet / dinde en tranches', categorie: 'Charcuterie', kcal: 106, prot: 21.5, gluc: 1.0, lip: 1.8, uniteDefaut: 'portion', poidsPortion: 35, labelPortion: 'tranche (35g)' },
       { id: 'ch3', nom: 'Jambon cru / Serrano / Bayonne', categorie: 'Charcuterie', kcal: 240, prot: 30.0, gluc: 0.5, lip: 13.0, uniteDefaut: 'portion', poidsPortion: 25, labelPortion: 'tranche (25g)' },
@@ -578,7 +572,7 @@
       { id: 'ch13', nom: 'Saucisse de Strasbourg / Knacki', categorie: 'Charcuterie', kcal: 265, prot: 13.0, gluc: 1.5, lip: 23.0, uniteDefaut: 'portion', poidsPortion: 35, labelPortion: 'saucisse (35g)' },
       { id: 'ch14', nom: 'Boudin noir / blanc (cuit)', categorie: 'Charcuterie', kcal: 315, prot: 13.5, gluc: 4.5, lip: 27.0, uniteDefaut: 'portion', poidsPortion: 120, labelPortion: 'boudin (120g)' },
 
-      // 6. FROMAGES À LA COUPE & PRODUITS LAITIERS (25)
+      // 6. FROMAGES À LA COUPE & PRODUITS LAITIERS
       { id: 'fr1', nom: 'Comté AOP (à la coupe)', categorie: 'Fromages & Produits Laitiers', kcal: 412, prot: 27.0, gluc: 0.5, lip: 34.0, uniteDefaut: 'portion', poidsPortion: 30, labelPortion: 'morceau (30g)' },
       { id: 'fr2', nom: 'Emmental (à la coupe ou râpé)', categorie: 'Fromages & Produits Laitiers', kcal: 382, prot: 28.5, gluc: 0.4, lip: 29.5, uniteDefaut: 'portion', poidsPortion: 30, labelPortion: 'portion (30g)' },
       { id: 'fr3', nom: 'Beaufort / Gruyère', categorie: 'Fromages & Produits Laitiers', kcal: 405, prot: 26.8, gluc: 0.5, lip: 33.2, uniteDefaut: 'portion', poidsPortion: 30, labelPortion: 'morceau (30g)' },
@@ -605,7 +599,7 @@
       { id: 'fr24', nom: 'Yaourt nature brassé / velouté', categorie: 'Fromages & Produits Laitiers', kcal: 68, prot: 4.5, gluc: 5.5, lip: 3.0, uniteDefaut: 'portion', poidsPortion: 125, labelPortion: 'pot (125g)' },
       { id: 'fr25', nom: 'Lait demi-écrémé', categorie: 'Fromages & Produits Laitiers', kcal: 47, prot: 3.2, gluc: 4.8, lip: 1.6, uniteDefaut: 'ml', poidsPortion: 200, labelPortion: 'bol / mug (200ml)' },
 
-      // 7. APÉRO & SNACKS (18)
+      // 7. APÉRO & SNACKS
       { id: 'ap1', nom: 'Chips de pommes de terre nature', categorie: 'Apéro & Snacks', kcal: 538, prot: 6.2, gluc: 50.0, lip: 34.0, uniteDefaut: 'g', poidsPortion: 30, labelPortion: 'bol apéro (30g)' },
       { id: 'ap2', nom: 'Chips saveurs (barbecue, poulet, paprika)', categorie: 'Apéro & Snacks', kcal: 525, prot: 6.5, gluc: 53.0, lip: 31.5, uniteDefaut: 'g', poidsPortion: 30, labelPortion: 'bol apéro (30g)' },
       { id: 'ap3', nom: 'Chips tortilla maïs (Doritos / nachos)', categorie: 'Apéro & Snacks', kcal: 495, prot: 6.8, gluc: 61.0, lip: 24.5, uniteDefaut: 'g', poidsPortion: 30, labelPortion: 'portion (30g)' },
@@ -625,7 +619,7 @@
       { id: 'ap17', nom: 'Tzatziki', categorie: 'Apéro & Snacks', kcal: 115, prot: 3.5, gluc: 4.5, lip: 9.0, uniteDefaut: 'g', poidsPortion: 40, labelPortion: '2 c. à soupe (40g)' },
       { id: 'ap18', nom: 'Pop-corn salé / sucré', categorie: 'Apéro & Snacks', kcal: 435, prot: 8.5, gluc: 62.0, lip: 16.5, uniteDefaut: 'g', poidsPortion: 30, labelPortion: 'bol (30g)' },
 
-      // 8. CRÈMES, SAUCES & MATIÈRES GRASSES (20)
+      // 8. CRÈMES, SAUCES & MATIÈRES GRASSES
       { id: 'cs1', nom: 'Crème fraîche épaisse entière 30% MG', categorie: 'Crèmes, Sauces & Gras', kcal: 292, prot: 2.3, gluc: 2.8, lip: 30.0, uniteDefaut: 'portion', poidsPortion: 30, labelPortion: 'c. à soupe (30g)' },
       { id: 'cs2', nom: 'Crème liquide légère 15% MG', categorie: 'Crèmes, Sauces & Gras', kcal: 162, prot: 2.7, gluc: 3.8, lip: 15.0, uniteDefaut: 'ml', poidsPortion: 30, labelPortion: 'c. à soupe (30ml)' },
       { id: 'cs3', nom: 'Crème liquide légère 4% MG', categorie: 'Crèmes, Sauces & Gras', kcal: 72, prot: 3.0, gluc: 5.5, lip: 4.0, uniteDefaut: 'ml', poidsPortion: 50, labelPortion: 'portion (50ml)' },
@@ -647,7 +641,7 @@
       { id: 'cs19', nom: 'Sauce bolognaise cuisinée', categorie: 'Crèmes, Sauces & Gras', kcal: 105, prot: 5.8, gluc: 7.5, lip: 5.5, uniteDefaut: 'g', poidsPortion: 120, labelPortion: 'portion (120g)' },
       { id: 'cs20', nom: 'Vinaigrette classique à l’huile', categorie: 'Crèmes, Sauces & Gras', kcal: 445, prot: 0.5, gluc: 2.5, lip: 48.0, uniteDefaut: 'portion', poidsPortion: 15, labelPortion: 'c. à soupe (15g)' },
 
-      // 9. BOISSONS (18)
+      // 9. BOISSONS
       { id: 'bo1', nom: 'Eau plate / Eau pétillante', categorie: 'Boissons', kcal: 0, prot: 0.0, gluc: 0.0, lip: 0.0, uniteDefaut: 'ml', poidsPortion: 250, labelPortion: 'verre (250ml)' },
       { id: 'bo2', nom: 'Café noir / Expresso / Thé sans sucre', categorie: 'Boissons', kcal: 2, prot: 0.2, gluc: 0.0, lip: 0.0, uniteDefaut: 'ml', poidsPortion: 100, labelPortion: 'tasse (100ml)' },
       { id: 'bo3', nom: 'Coca-Cola Zéro / Pepsi Max', categorie: 'Boissons', kcal: 0.3, prot: 0.0, gluc: 0.0, lip: 0.0, uniteDefaut: 'portion', poidsPortion: 330, labelPortion: 'canette (330ml)' },
@@ -667,7 +661,7 @@
       { id: 'bo17', nom: 'Spiritueux sec (Whisky, Vodka, Rhum, Gin 40°)', categorie: 'Boissons', kcal: 222, prot: 0.0, gluc: 0.1, lip: 0.0, uniteDefaut: 'portion', poidsPortion: 40, labelPortion: 'dose bar (40ml)' },
       { id: 'bo18', nom: 'Boisson végétale avoine / soja / amande', categorie: 'Boissons', kcal: 42, prot: 1.5, gluc: 5.2, lip: 1.6, uniteDefaut: 'ml', poidsPortion: 200, labelPortion: 'verre (200ml)' },
 
-      // 10. FRUITS (16)
+      // 10. FRUITS
       { id: 'frt1', nom: 'Banane', categorie: 'Fruits', kcal: 90, prot: 1.1, gluc: 20.5, lip: 0.3, uniteDefaut: 'portion', poidsPortion: 120, labelPortion: 'banane moyenne (120g)' },
       { id: 'frt2', nom: 'Pomme', categorie: 'Fruits', kcal: 52, prot: 0.3, gluc: 12.6, lip: 0.2, uniteDefaut: 'portion', poidsPortion: 150, labelPortion: 'pomme (150g)' },
       { id: 'frt3', nom: 'Poire', categorie: 'Fruits', kcal: 57, prot: 0.4, gluc: 13.5, lip: 0.1, uniteDefaut: 'portion', poidsPortion: 150, labelPortion: 'poire (150g)' },
@@ -685,7 +679,7 @@
       { id: 'frt15', nom: 'Compote de pommes sans sucres ajoutés', categorie: 'Fruits', kcal: 52, prot: 0.3, gluc: 12.0, lip: 0.1, uniteDefaut: 'portion', poidsPortion: 100, labelPortion: 'pot (100g)' },
       { id: 'frt16', nom: 'Dattes / Figues séchées', categorie: 'Fruits', kcal: 282, prot: 2.4, gluc: 68.0, lip: 0.4, uniteDefaut: 'portion', poidsPortion: 12, labelPortion: 'datte (12g)' },
 
-      // 11. LÉGUMES (16)
+      // 11. LÉGUMES
       { id: 'leg1', nom: 'Brocoli cuit / vapeur', categorie: 'Légumes', kcal: 35, prot: 2.8, gluc: 4.0, lip: 0.4, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'portion (150g)' },
       { id: 'leg2', nom: 'Haricots verts cuits', categorie: 'Légumes', kcal: 31, prot: 1.8, gluc: 5.2, lip: 0.1, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'portion (150g)' },
       { id: 'leg3', nom: 'Courgette cuite / poêlée', categorie: 'Légumes', kcal: 24, prot: 1.3, gluc: 3.2, lip: 0.4, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'portion (150g)' },
@@ -801,11 +795,6 @@
           note: 'Transport + billet Secondo Anello'
         }
       ],
-      workouts: [
-        { id: 'w1', day: 'Mardi', time: '18:30', title: 'Haut du corps · Poussée', duration: '45 min', intensity: 'Soutenue', status: 'Fait', notes: 'Développé couché 4x8, dips 3x12, élévations latérales 4x15' },
-        { id: 'w2', day: 'Mercredi', time: '18:30', title: 'Bas du corps & Gainage', duration: '50 min', intensity: 'Haute', status: 'Prévu', notes: 'Squat 4x8, fentes marchées 3x12/jambe, planche 3x60s' },
-        { id: 'w3', day: 'Vendredi', time: '18:00', title: 'Full Body / Cardio', duration: '40 min', intensity: 'Modérée', status: 'Prévu', notes: 'Rowing ou course 20 min + tractions & pompes' }
-      ],
       weeklyGoals: [
         { id: 'wg1', label: '5 séances de sport validées', done: false },
         { id: 'wg2', label: 'Dormir au moins 7h15 en moyenne', done: true },
@@ -902,7 +891,7 @@
       { id: 'aujourdhui', label: "Aujourd'hui", group: 'primary', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' },
       { id: 'semaine', label: 'Semaine', group: 'primary', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>' },
       { id: 'repas', label: 'Repas', group: 'primary', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>' },
-      { id: 'sport', label: 'Sport', group: 'primary', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M8 12h8"/></svg>' },
+      { id: 'sport', label: 'Sport', group: 'primary', href: SPORT_PAGE_URL, icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M8 12h8"/></svg>' },
       { id: 'progres', label: 'Progrès', group: 'primary', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>' },
       { id: 'routines', label: 'Routines', group: 'secondary', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>' },
       { id: 'succes', label: 'Succès', group: 'secondary', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>' },
@@ -917,6 +906,15 @@
       mobileNav.innerHTML = '';
 
       NAV_ITEMS.forEach(item => {
+        if (item.href) {
+          const link = document.createElement('a');
+          link.href = item.href;
+          link.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-medium transition text-zinc-400 hover:text-white hover:bg-[#131317] border border-transparent';
+          link.innerHTML = `<span class="flex items-center gap-3"><span class="text-zinc-500">${item.icon}</span><span>${item.label}</span></span><span class="text-[11px] text-zinc-500">↗</span>`;
+          primaryDesktop.appendChild(link);
+          return;
+        }
+
         const isActive = state.activeTab === item.id;
         const btn = document.createElement('button');
         btn.onclick = () => navigateTo(item.id);
@@ -930,6 +928,15 @@
 
       ['aujourdhui', 'semaine', 'repas', 'sport', 'progres'].forEach(id => {
         const item = NAV_ITEMS.find(n => n.id === id);
+        if (item.href) {
+          const mLink = document.createElement('a');
+          mLink.href = item.href;
+          mLink.className = 'flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl transition text-zinc-500 hover:text-zinc-300';
+          mLink.innerHTML = `${item.icon}<span class="text-[10px] mt-1 font-medium">${item.label}</span>`;
+          mobileNav.appendChild(mLink);
+          return;
+        }
+
         const isActive = state.activeTab === id;
         const mBtn = document.createElement('button');
         mBtn.onclick = () => navigateTo(id);
@@ -976,10 +983,10 @@
       const goalKcal = state.meals.goalKcal || 1600;
       const kcalPct = Math.min(100, Math.round((totalKcal / goalKcal) * 100));
 
-      const firstWorkout = state.workouts[0];
-      const sportWeatherText = firstWorkout
-        ? `${firstWorkout.time || '18:30'} · ${firstWorkout.title} · ${state.weather.temp}°C · sec`
-        : `Aucune séance prévue`;
+      const sportTask = state.tasks.find(t => t.isSport);
+      const sportWeatherText = sportTask
+        ? `${sportTask.time || '18:30'} · ${sportTask.name} · ${state.weather.temp}°C · sec`
+        : `Module Sport · ${state.weather.temp}°C`;
 
       return `
         <div class="space-y-4 animate-pop">
@@ -1170,19 +1177,13 @@
                   `).join('')}
                 </div>
 
-                <a href="./sport.html" class="mt-4 px-3 py-2 rounded-xl bg-[#0D0D10] hover:bg-[#14141A] border border-[#222228] flex items-center justify-between gap-2 text-[11px] transition">
-    <div class="flex items-center gap-2 min-w-0">
-    <span class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 font-semibold shrink-0">Séance</span>
-    <span class="text-zinc-300 truncate">${escapeHtml(sportWeatherText)}</span>
-  </div>
-  <span class="text-sky-400 font-medium shrink-0">Ouvrir ↗</span>
-</a>
+                <a href="${SPORT_PAGE_URL}" class="mt-4 px-3 py-2 rounded-xl bg-[#0D0D10] hover:bg-[#14141A] border border-[#222228] flex items-center justify-between gap-2 text-[11px] transition">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 font-semibold shrink-0">Séance</span>
                     <span class="text-zinc-300 truncate">${escapeHtml(sportWeatherText)}</span>
                   </div>
-                  <span class="text-sky-400 font-medium shrink-0">Éditer</span>
-                </div>
+                  <span class="text-sky-400 font-medium shrink-0">Ouvrir ↗</span>
+                </a>
 
                 <p class="text-[10px] text-zinc-600 mt-2.5">Open-Meteo · mis à jour (${state.weather.updatedAt})</p>
               </div>
@@ -1335,44 +1336,43 @@
 
       if (tab === 'sport') {
         return `
-          <div class="space-y-4 animate-pop">
-            <div class="bento-card p-6">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                <div>
-                  <h2 class="text-lg font-semibold text-white">Éditeur & Programme Sportif</h2>
-                  <p class="text-xs text-zinc-400">Ajoute, modifie ou valide tes séances d'entraînement, leur intensité et tes exercices.</p>
-                </div>
-                <button onclick="openWorkoutModal()" class="px-4 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200 self-start">+ Nouvelle séance</button>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                ${state.workouts.map(w => `
-                  <div class="p-4 rounded-2xl bg-[#0D0D10] border border-[#222226] flex flex-col justify-between gap-4">
-                    <div>
-                      <div class="flex items-center justify-between text-xs mb-2">
-                        <span class="text-zinc-400 font-medium">${escapeHtml(w.day)} · ${escapeHtml(w.time || '18:30')}</span>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${w.status === 'Fait' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-zinc-300'}">${w.status}</span>
-                      </div>
-                      <h3 class="text-base font-semibold text-white">${escapeHtml(w.title)}</h3>
-                      <p class="text-xs text-zinc-400 mt-1">Durée : ${escapeHtml(w.duration)} · Intensité : <span class="text-sky-300">${escapeHtml(w.intensity || 'Soutenue')}</span></p>
-                      ${w.notes ? `<p class="text-xs text-zinc-300 bg-[#141419] border border-white/5 rounded-xl p-2.5 mt-2.5 leading-relaxed">${escapeHtml(w.notes)}</p>` : ''}
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <button onclick="toggleWorkout('${w.id}')" class="flex-1 py-2 rounded-full bg-[#18181E] hover:bg-[#22222A] text-xs font-medium text-white transition">
-                        ${w.status === 'Fait' ? 'Annuler fait' : 'Valider ✓'}
-                      </button>
-                      <button onclick="openWorkoutModal('${w.id}')" class="px-3.5 py-2 rounded-full bg-white text-black hover:bg-zinc-200 text-xs font-semibold transition">
-                        Éditer
-                      </button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
+          <div class="bento-card p-6 animate-pop space-y-4">
+            <div>
+              <h2 class="text-lg font-semibold text-white">Module Sport dédié</h2>
+              <p class="text-xs text-zinc-400 mt-1">Retrouve tes séances complètes, ta bibliothèque d'exercices, le chrono et le calcul automatique de dépense calorique sur la page dédiée.</p>
             </div>
+            <a href="${SPORT_PAGE_URL}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+              <span>Ouvrir la page Sport</span>
+              <span>↗</span>
+            </a>
           </div>
         `;
       }
 
-     <a href="./sport.html">Sport</a>
+      if (tab === 'semaine') {
+        return `
+          <div class="bento-card p-6 animate-pop">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg font-semibold text-white">Planification de la semaine</h2>
+                <p class="text-xs text-zinc-400">Tes objectifs prioritaires pour garder le cap 1% par jour.</p>
+              </div>
+              <button onclick="addWeeklyGoal()" class="px-3.5 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200">+ Objectif</button>
+            </div>
+            <div class="space-y-2.5">
+              ${state.weeklyGoals.map(g => `
+                <div onclick="toggleWeeklyGoal('${g.id}')" class="p-3.5 rounded-xl bg-[#0D0D10] border border-[#222226] hover:border-zinc-600 flex items-center justify-between cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center ${g.done ? 'bg-white text-black' : 'border border-zinc-600'}">${g.done ? '✓' : ''}</span>
+                    <span class="text-sm ${g.done ? 'line-through text-zinc-500' : 'text-white font-medium'}">${escapeHtml(g.label)}</span>
+                  </div>
+                  <span class="text-xs text-zinc-500">${g.done ? 'Validé' : 'En cours'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
 
       if (tab === 'progres') {
         const avgSleep = (state.sleep.history.reduce((a, b) => a + b, 0) / state.sleep.history.length).toFixed(1);
@@ -1465,7 +1465,7 @@
               </button>
               <button onclick="exportDataJson()" class="p-4 rounded-2xl bg-white text-black hover:bg-zinc-200 transition text-left">
                 <div class="text-sm font-bold">Backup Complet (.json)</div>
-                <p class="text-xs text-zinc-700 mt-1">Tâches, repas, sport, poids & blocs.</p>
+                <p class="text-xs text-zinc-700 mt-1">Tâches, repas, poids & blocs.</p>
               </button>
               <label class="p-4 rounded-2xl bg-[#18181E] hover:bg-[#202028] border border-[#2C2C35] transition cursor-pointer text-left">
                 <div class="text-sm font-bold text-white">Importer JSON</div>
