@@ -40,7 +40,7 @@
 
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
-  <div class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-5 animate-pop">
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-5 animate-pop">
 
     <!-- EN-TÊTE + BOUTON RETOUR AU MENU -->
     <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1E1E24]">
@@ -51,7 +51,7 @@
         </a>
         <div>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Module Sport & Séances</h1>
-          <p class="text-xs text-zinc-400">Suivi série par série, cardio en salle, tapis inclinable & synchro tableau de bord</p>
+          <p class="text-xs text-zinc-400">Suivi série par série, groupes musculaires variés, cardio salle & tapis inclinable</p>
         </div>
       </div>
 
@@ -61,7 +61,7 @@
       </button>
     </header>
 
-    <!-- GRILLE PRINCIPALE : SÉANCE SÉRIE PAR SÉRIE + TAPIS DE COURSE -->
+    <!-- GRILLE PRINCIPALE -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
       <!-- COLONNE GAUCHE : SÉANCE & EXERCICES SÉRIE PAR SÉRIE -->
@@ -69,7 +69,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex-1">
             <label class="block text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Nom de la séance</label>
-            <input type="text" id="workout-title" value="Séance Salle · Haut + Tapis" class="w-full bg-[#0C0C0F] border border-[#26262E] rounded-xl px-3.5 py-2 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
+            <input type="text" id="workout-title" value="Séance Salle · Pecs / Dos + Tapis" class="w-full bg-[#0C0C0F] border border-[#26262E] rounded-xl px-3.5 py-2 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
           </div>
           <div class="w-full sm:w-36">
             <label class="block text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Horaire</label>
@@ -77,21 +77,24 @@
           </div>
         </div>
 
-        <!-- AJOUTER UN EXERCICE (MUSCU + CARDIO SALLE) -->
+        <!-- AJOUTER UN EXERCICE PAR GROUPE MUSCULAIRE / CARDIO -->
         <div class="p-4 rounded-2xl bg-[#0C0C0F] border border-[#222228] space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white">Ajouter un exercice (Muscu ou Cardio salle)</span>
+            <span class="text-xs font-semibold text-white">Choisir un groupe & un exercice (<span id="exo-total-count">0</span> exos)</span>
             <span id="total-session-stats" class="text-xs font-semibold text-sky-400">0 kcal estimées</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <select id="exo-category" onchange="populateExerciseCatalog()" class="sm:col-span-4 bg-[#141419] border border-[#292932] rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-sky-400">
-              <option value="ALL">Tous (Muscu & Cardio)</option>
+              <option value="ALL">Tous les groupes</option>
+              <option value="Pecs">Pecs</option>
+              <option value="Dos">Dos</option>
+              <option value="Jambes">Jambes</option>
+              <option value="Épaules">Épaules</option>
+              <option value="Biceps">Biceps</option>
+              <option value="Triceps">Triceps</option>
+              <option value="Abdos">Abdos</option>
               <option value="Cardio salle">Cardio salle</option>
-              <option value="Pectoraux & Triceps">Pectoraux & Triceps</option>
-              <option value="Dos & Biceps">Dos & Biceps</option>
-              <option value="Jambes & Fessiers">Jambes & Fessiers</option>
-              <option value="Épaules & Abdos">Épaules & Abdos</option>
             </select>
 
             <select id="exo-select" class="sm:col-span-5 bg-[#141419] border border-[#292932] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"></select>
@@ -130,17 +133,17 @@
             </div>
             <div>
               <label class="block text-[11px] text-zinc-400 mb-1">Durée (min)</label>
-              <input type="number" step="1" min="1" max="240" id="tapis-duration" value="30" oninput="calculateTapis()" class="w-full bg-[#0B0B0E] border border-[#292932] rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
+              <input type="number" step="1" min="1" max="240" id="tapis-duration" value="30" oninput="calculateTapis()" class="w-full bg-[#0B0C0F] border border-[#292932] rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-[#0B0B0E]/90 border border-[#24242C] flex items-center justify-between">
+          <div class="p-4 rounded-2xl bg-[#0B0B0E]/90 border border-[#24242C] flex items-center justify-between gap-3">
             <div>
               <span class="text-xs text-zinc-400">Dépense estimée sur le tapis</span>
               <div class="text-3xl font-bold text-white mt-0.5"><span id="tapis-kcal-result">0</span> <span class="text-sm font-medium text-zinc-400">kcal</span></div>
-              <p class="text-[11px] text-zinc-500 mt-0.5" id="tapis-detail-result">Distance : 3.0 km · MET : 0.0</p>
+              <p class="text-[11px] text-zinc-500 mt-0.5" id="tapis-detail-result">Distance : 3.00 km · Pente 5% · MET 0.0</p>
             </div>
-            <button type="button" onclick="addTapisToSession()" class="px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-black text-xs font-semibold transition active:scale-95">
+            <button type="button" onclick="addTapisToSession()" class="px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-black text-xs font-semibold transition active:scale-95 shrink-0">
               + Intégrer à la séance
             </button>
           </div>
@@ -149,7 +152,7 @@
         <!-- SÉANCES SAUVEGARDÉES (SYNCHRONISÉES AVEC LE TABLEAU DE BORD) -->
         <div class="bento-card p-5 sm:p-6 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-white">Séances enregistrées (visibles sur le tableau de bord)</h2>
+            <h2 class="text-sm font-semibold text-white">Séances enregistrées (sur le tableau de bord)</h2>
             <span id="saved-workouts-count" class="text-xs text-zinc-400">0 séance</span>
           </div>
           <div id="saved-workouts-list" class="space-y-2.5"></div>
@@ -163,26 +166,73 @@
     const STORAGE_KEY = 'kaizen_personal_dashboard_v3';
 
     const EXERCISE_CATALOG = [
-      // Cardio salle
-      { name: 'Tapis de course (marche inclinée / course)', cat: 'Cardio salle', type: 'cardio', metBase: 6.5, defaultWeight: 0, defaultReps: 20 },
-      { name: 'Vélo droit / Indoor cycling', cat: 'Cardio salle', type: 'cardio', metBase: 6.8, defaultWeight: 100, defaultReps: 20 },
-      { name: 'Vélo elliptique', cat: 'Cardio salle', type: 'cardio', metBase: 5.5, defaultWeight: 0, defaultReps: 20 },
-      { name: 'Rameur (Rowing machine)', cat: 'Cardio salle', type: 'cardio', metBase: 7.0, defaultWeight: 0, defaultReps: 15 },
-      { name: 'StairMaster / Simulateur d’escaliers', cat: 'Cardio salle', type: 'cardio', metBase: 8.5, defaultWeight: 0, defaultReps: 15 },
-      { name: 'Vélo allongé (Recumbent)', cat: 'Cardio salle', type: 'cardio', metBase: 4.8, defaultWeight: 0, defaultReps: 20 },
-      { name: 'SkiErg / Airbike', cat: 'Cardio salle', type: 'cardio', metBase: 8.0, defaultWeight: 0, defaultReps: 12 },
+      // PECS (7 exos)
+      { name: 'Développé couché barre', cat: 'Pecs', type: 'strength', metBase: 5.0, defaultWeight: 60, defaultReps: 10 },
+      { name: 'Développé incliné barre / smith', cat: 'Pecs', type: 'strength', metBase: 5.0, defaultWeight: 50, defaultReps: 10 },
+      { name: 'Développé incliné haltères', cat: 'Pecs', type: 'strength', metBase: 5.0, defaultWeight: 22, defaultReps: 12 },
+      { name: 'Développé couché haltères', cat: 'Pecs', type: 'strength', metBase: 5.0, defaultWeight: 24, defaultReps: 12 },
+      { name: 'Écarté poulie vis-à-vis / butterfly machine', cat: 'Pecs', type: 'strength', metBase: 4.2, defaultWeight: 35, defaultReps: 15 },
+      { name: 'Dips pectoraux (buste penché)', cat: 'Pecs', type: 'strength', metBase: 5.5, defaultWeight: 0, defaultReps: 12 },
+      { name: 'Chest press machine convergente', cat: 'Pecs', type: 'strength', metBase: 4.8, defaultWeight: 55, defaultReps: 12 },
 
-      // Musculation série par série
-      { name: 'Développé couché (barre / haltères)', cat: 'Pectoraux & Triceps', type: 'strength', metBase: 5.0, defaultWeight: 60, defaultReps: 10 },
-      { name: 'Développé incliné haltères', cat: 'Pectoraux & Triceps', type: 'strength', metBase: 5.0, defaultWeight: 22, defaultReps: 12 },
-      { name: 'Dips / Extension triceps poulie', cat: 'Pectoraux & Triceps', type: 'strength', metBase: 4.5, defaultWeight: 25, defaultReps: 12 },
-      { name: 'Tirage vertical / Traction', cat: 'Dos & Biceps', type: 'strength', metBase: 5.0, defaultWeight: 55, defaultReps: 10 },
-      { name: 'Rowing barre / machine', cat: 'Dos & Biceps', type: 'strength', metBase: 5.0, defaultWeight: 50, defaultReps: 10 },
-      { name: 'Curl biceps haltères / barre', cat: 'Dos & Biceps', type: 'strength', metBase: 4.0, defaultWeight: 14, defaultReps: 12 },
-      { name: 'Squat / Presse à cuisses', cat: 'Jambes & Fessiers', type: 'strength', metBase: 5.5, defaultWeight: 80, defaultReps: 10 },
-      { name: 'Leg curl / Soulevé de terre jambes tendues', cat: 'Jambes & Fessiers', type: 'strength', metBase: 5.0, defaultWeight: 45, defaultReps: 12 },
-      { name: 'Développé militaire / Élévations latérales', cat: 'Épaules & Abdos', type: 'strength', metBase: 4.5, defaultWeight: 10, defaultReps: 15 },
-      { name: 'Gainage / Crunch poulie', cat: 'Épaules & Abdos', type: 'strength', metBase: 3.8, defaultWeight: 20, defaultReps: 15 }
+      // DOS (7 exos)
+      { name: 'Tractions pronation / supination', cat: 'Dos', type: 'strength', metBase: 5.5, defaultWeight: 0, defaultReps: 8 },
+      { name: 'Tirage vertical poulie haute', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 55, defaultReps: 12 },
+      { name: 'Rowing barre buste penché', cat: 'Dos', type: 'strength', metBase: 5.2, defaultWeight: 50, defaultReps: 10 },
+      { name: 'Rowing haltère unilatéral sur banc', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 24, defaultReps: 12 },
+      { name: 'Tirage horizontal poulie basse', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 50, defaultReps: 12 },
+      { name: 'Rowing machine / T-Bar', cat: 'Dos', type: 'strength', metBase: 5.0, defaultWeight: 45, defaultReps: 12 },
+      { name: 'Pull-over poulie haute / haltère', cat: 'Dos', type: 'strength', metBase: 4.2, defaultWeight: 22, defaultReps: 15 },
+
+      // JAMBES (7 exos)
+      { name: 'Squat barre libre / guidée', cat: 'Jambes', type: 'strength', metBase: 6.0, defaultWeight: 80, defaultReps: 10 },
+      { name: 'Presse à cuisses inclinée / horizontale', cat: 'Jambes', type: 'strength', metBase: 5.5, defaultWeight: 120, defaultReps: 12 },
+      { name: 'Leg extension machine', cat: 'Jambes', type: 'strength', metBase: 4.5, defaultWeight: 45, defaultReps: 15 },
+      { name: 'Leg curl allongé / assis', cat: 'Jambes', type: 'strength', metBase: 4.5, defaultWeight: 40, defaultReps: 15 },
+      { name: 'Soulevé de terre jambes tendues / roumain', cat: 'Jambes', type: 'strength', metBase: 5.5, defaultWeight: 60, defaultReps: 10 },
+      { name: 'Fentes marchées ou statiques (haltères)', cat: 'Jambes', type: 'strength', metBase: 5.5, defaultWeight: 16, defaultReps: 12 },
+      { name: 'Mollets debout / assis machine', cat: 'Jambes', type: 'strength', metBase: 4.0, defaultWeight: 50, defaultReps: 15 },
+
+      // ÉPAULES (6 exos)
+      { name: 'Développé militaire barre / haltères', cat: 'Épaules', type: 'strength', metBase: 5.0, defaultWeight: 18, defaultReps: 10 },
+      { name: 'Élévations latérales haltères / poulie', cat: 'Épaules', type: 'strength', metBase: 4.0, defaultWeight: 10, defaultReps: 15 },
+      { name: 'Élévations frontales haltères / disque', cat: 'Épaules', type: 'strength', metBase: 4.0, defaultWeight: 10, defaultReps: 15 },
+      { name: 'Oiseau / Rear delt machine ou haltères', cat: 'Épaules', type: 'strength', metBase: 4.0, defaultWeight: 9, defaultReps: 15 },
+      { name: 'Face pull poulie haute', cat: 'Épaules', type: 'strength', metBase: 4.0, defaultWeight: 20, defaultReps: 15 },
+      { name: 'Tirage menton poulie / barre EZ', cat: 'Épaules', type: 'strength', metBase: 4.5, defaultWeight: 25, defaultReps: 12 },
+
+      // BICEPS (6 exos)
+      { name: 'Curl barre droite / barre EZ', cat: 'Biceps', type: 'strength', metBase: 4.0, defaultWeight: 25, defaultReps: 12 },
+      { name: 'Curl haltères alterné ou simultané', cat: 'Biceps', type: 'strength', metBase: 4.0, defaultWeight: 12, defaultReps: 12 },
+      { name: 'Curl marteau (prise neutre)', cat: 'Biceps', type: 'strength', metBase: 4.0, defaultWeight: 12, defaultReps: 12 },
+      { name: 'Curl pupitre / Larry Scott', cat: 'Biceps', type: 'strength', metBase: 3.8, defaultWeight: 20, defaultReps: 12 },
+      { name: 'Curl poulie basse', cat: 'Biceps', type: 'strength', metBase: 3.8, defaultWeight: 22, defaultReps: 15 },
+      { name: 'Curl incliné sur banc', cat: 'Biceps', type: 'strength', metBase: 4.0, defaultWeight: 10, defaultReps: 12 },
+
+      // TRICEPS (6 exos)
+      { name: 'Extension triceps poulie haute (corde / barre)', cat: 'Triceps', type: 'strength', metBase: 4.0, defaultWeight: 25, defaultReps: 15 },
+      { name: 'Barre au front (Skullcrusher) barre EZ', cat: 'Triceps', type: 'strength', metBase: 4.2, defaultWeight: 22, defaultReps: 12 },
+      { name: 'Extension nuque un bras haltère / poulie', cat: 'Triceps', type: 'strength', metBase: 4.0, defaultWeight: 10, defaultReps: 12 },
+      { name: 'Dips entre deux bancs / machine triceps', cat: 'Triceps', type: 'strength', metBase: 4.8, defaultWeight: 45, defaultReps: 12 },
+      { name: 'Développé couché prise serrée', cat: 'Triceps', type: 'strength', metBase: 4.8, defaultWeight: 40, defaultReps: 10 },
+      { name: 'Kickback haltère / poulie', cat: 'Triceps', type: 'strength', metBase: 3.8, defaultWeight: 8, defaultReps: 15 },
+
+      // ABDOS (6 exos)
+      { name: 'Crunch poulie haute (corde)', cat: 'Abdos', type: 'strength', metBase: 4.0, defaultWeight: 25, defaultReps: 15 },
+      { name: 'Crunch machine / au sol', cat: 'Abdos', type: 'strength', metBase: 3.8, defaultWeight: 0, defaultReps: 20 },
+      { name: 'Relevé de jambes suspendu / chaise romaine', cat: 'Abdos', type: 'strength', metBase: 4.5, defaultWeight: 0, defaultReps: 12 },
+      { name: 'Gainage planche (durée en sec ou min)', cat: 'Abdos', type: 'strength', metBase: 3.5, defaultWeight: 0, defaultReps: 1 },
+      { name: 'Ab wheel / Roue abdominale', cat: 'Abdos', type: 'strength', metBase: 4.5, defaultWeight: 0, defaultReps: 10 },
+      { name: 'Russian twist / Rotation obliques poulie', cat: 'Abdos', type: 'strength', metBase: 4.0, defaultWeight: 15, defaultReps: 20 },
+
+      // CARDIO SALLE (7 exos)
+      { name: 'Tapis de course (marche inclinée / course)', cat: 'Cardio salle', type: 'cardio', metBase: 6.5, defaultWeight: 5, defaultReps: 20 },
+      { name: 'Vélo droit / Indoor cycling', cat: 'Cardio salle', type: 'cardio', metBase: 6.8, defaultWeight: 6, defaultReps: 20 },
+      { name: 'Vélo elliptique', cat: 'Cardio salle', type: 'cardio', metBase: 5.5, defaultWeight: 5, defaultReps: 20 },
+      { name: 'Rameur (Rowing machine)', cat: 'Cardio salle', type: 'cardio', metBase: 7.0, defaultWeight: 6, defaultReps: 15 },
+      { name: 'StairMaster / Simulateur d’escaliers', cat: 'Cardio salle', type: 'cardio', metBase: 8.5, defaultWeight: 6, defaultReps: 15 },
+      { name: 'Vélo allongé (Recumbent)', cat: 'Cardio salle', type: 'cardio', metBase: 4.8, defaultWeight: 4, defaultReps: 20 },
+      { name: 'SkiErg / Airbike', cat: 'Cardio salle', type: 'cardio', metBase: 8.0, defaultWeight: 7, defaultReps: 12 }
     ];
 
     let dashState = loadDashboardState();
@@ -218,12 +268,13 @@
       const cat = document.getElementById('exo-category').value;
       const sel = document.getElementById('exo-select');
       const list = EXERCISE_CATALOG.filter(x => cat === 'ALL' || x.cat === cat);
-      sel.innerHTML = list.map((x, idx) => `<option value="${x.name}">${x.name} (${x.cat})</option>`).join('');
+      document.getElementById('exo-total-count').textContent = list.length;
+      sel.innerHTML = list.map(x => `<option value="${escapeHtml(x.name)}">${escapeHtml(x.name)} — ${escapeHtml(x.cat)}</option>`).join('');
     }
 
     function addExerciseBlock(preset = null) {
       const name = preset ? preset.name : document.getElementById('exo-select').value;
-      const meta = EXERCISE_CATALOG.find(x => x.name === name) || { name, cat: 'Muscu', type: 'strength', metBase: 4.5, defaultWeight: 20, defaultReps: 10 };
+      const meta = EXERCISE_CATALOG.find(x => x.name === name) || { name, cat: 'Pecs', type: 'strength', metBase: 4.5, defaultWeight: 20, defaultReps: 10 };
 
       activeExercises.push({
         uid: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -232,9 +283,9 @@
         type: meta.type,
         metBase: meta.metBase,
         sets: preset && preset.sets ? preset.sets : [
-          { weight: meta.defaultWeight, reps: meta.defaultReps, note: '' },
-          { weight: meta.defaultWeight, reps: meta.defaultReps, note: '' },
-          { weight: meta.defaultWeight, reps: meta.defaultReps, note: '' }
+          { weight: meta.defaultWeight, reps: meta.defaultReps },
+          { weight: meta.defaultWeight, reps: meta.defaultReps },
+          { weight: meta.defaultWeight, reps: meta.defaultReps }
         ]
       });
 
@@ -244,8 +295,8 @@
     function addSetToExercise(uid) {
       const ex = activeExercises.find(e => e.uid === uid);
       if (!ex) return;
-      const last = ex.sets[ex.sets.length - 1] || { weight: 20, reps: 10, note: '' };
-      ex.sets.push({ weight: last.weight, reps: last.reps, note: last.note || '' });
+      const last = ex.sets[ex.sets.length - 1] || { weight: 20, reps: 10 };
+      ex.sets.push({ weight: last.weight, reps: last.reps });
       renderExercises();
     }
 
@@ -259,7 +310,7 @@
     function updateSetField(uid, setIdx, field, val) {
       const ex = activeExercises.find(e => e.uid === uid);
       if (!ex || !ex.sets[setIdx]) return;
-      ex.sets[setIdx][field] = field === 'note' ? val : (parseFloat(val) || 0);
+      ex.sets[setIdx][field] = parseFloat(val) || 0;
       updateSessionKcalDisplay();
     }
 
@@ -308,7 +359,7 @@
             <div class="space-y-2">
               <div class="grid grid-cols-12 gap-2 text-[10px] uppercase tracking-wider text-zinc-500 px-1">
                 <span class="col-span-2">Série</span>
-                <span class="col-span-4">${isCardio ? 'Intensité / Pente' : 'Charge (kg)'}</span>
+                <span class="col-span-4">${isCardio ? 'Niveau / Pente' : 'Poids (kg)'}</span>
                 <span class="col-span-4">${isCardio ? 'Durée (min)' : 'Répétitions'}</span>
                 <span class="col-span-2 text-right">Action</span>
               </div>
@@ -337,7 +388,7 @@
       }).join('');
     }
 
-    // ==================== TAPIS DE COURSE (VITESSE + PENTE + DÉPENSE) ====================
+    // ==================== CALCULATEUR TAPIS DE COURSE ====================
     function calculateTapis() {
       const speedKmh = Math.max(0.5, parseFloat(document.getElementById('tapis-speed').value) || 0);
       const inclinePct = Math.max(0, parseFloat(document.getElementById('tapis-incline').value) || 0);
@@ -346,17 +397,13 @@
 
       document.getElementById('tapis-weight-badge').textContent = `${weightKg.toFixed(1)} kg`;
 
-      // Conversion km/h -> m/min et pente en décimal
       const speedMMin = (speedKmh * 1000) / 60;
       const grade = inclinePct / 100;
 
-      // Formule ACSM (VO2 en mL/kg/min) : marche (< 8 km/h) vs course (>= 8 km/h)
-      let vo2;
-      if (speedKmh < 8) {
-        vo2 = (0.1 * speedMMin) + (1.8 * speedMMin * grade) + 3.5;
-      } else {
-        vo2 = (0.2 * speedMMin) + (0.9 * speedMMin * grade) + 3.5;
-      }
+      const vo2 = speedKmh < 8
+        ? (0.1 * speedMMin) + (1.8 * speedMMin * grade) + 3.5
+        : (0.2 * speedMMin) + (0.9 * speedMMin * grade) + 3.5;
+
       const met = Math.max(1.5, vo2 / 3.5);
       const kcal = Math.round((met * 3.5 * weightKg) / 200 * mins);
       const distKm = ((speedKmh * mins) / 60).toFixed(2);
@@ -374,7 +421,7 @@
         cat: 'Cardio salle',
         type: 'cardio',
         metBase: 7.5,
-        sets: [{ weight: res.inclinePct, reps: res.mins, note: `${res.distKm} km` }]
+        sets: [{ weight: res.inclinePct, reps: res.mins }]
       });
       renderExercises();
       showToast(`Tapis ajouté (${res.kcal} kcal)`);
@@ -399,7 +446,6 @@
 
       dashState.workouts.unshift(workoutRecord);
 
-      // Synchronise aussi une tâche validée sur le tableau de bord pour qu'elle apparaisse directement
       const existingIdx = dashState.tasks.findIndex(t => t.isSport);
       const taskObj = {
         id: existingIdx >= 0 ? dashState.tasks[existingIdx].id : 't_sport_' + Date.now(),
@@ -452,7 +498,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       populateExerciseCatalog();
-      addExerciseBlock(EXERCISE_CATALOG.find(x => x.name.includes('Développé couché')));
+      addExerciseBlock(EXERCISE_CATALOG.find(x => x.name === 'Développé couché barre'));
       calculateTapis();
       renderSavedWorkouts();
     });
