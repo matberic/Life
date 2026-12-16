@@ -5,6 +5,60 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Tableau de bord personnel</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  const SUPABASE_URL = 'https://TON-PROJET.supabase.co';
+  const SUPABASE_ANON_KEY = 'TA_CLE_ANON_PUBLIQUE';
+  const STORAGE_KEY = 'kaizen_personal_dashboard_v3';
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let saveTimer = null;
+
+  // 1. Connexion simple (à appeler via un petit formulaire email/mot de passe)
+  async function loginCloud(email, password) {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return alert('Erreur de connexion : ' + error.message);
+    await pullDashboardFromCloud();
+  }
+
+  // 2. Lecture depuis Supabase -> mise à jour du localStorage
+  async function pullDashboardFromCloud() {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return;
+
+    const { data, error } = await sb
+      .from('user_dashboards')
+      .select('data')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (!error && data?.data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data.data));
+      if (typeof renderDashboardCalorieBalanceAndHistory === 'function') {
+        renderDashboardCalorieBalanceAndHistory();
+      }
+    }
+  }
+
+  // 3. Écriture vers Supabase (à appeler après chaque modification locale)
+  function pushDashboardToCloud() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+
+      const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      await sb.from('user_dashboards').upsert({
+        user_id: user.id,
+        data: payload,
+        updated_at: new Date().toISOString()
+      });
+    }, 800);
+  }
+
+  // Synchronisation automatique au chargement de la page
+  window.addEventListener('DOMContentLoaded', pullDashboardFromCloud);
+</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -897,6 +951,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (typeof pushDashboardToCloud === 'function') pushDashboardToCloud();
       } catch (e) {
         showToast('Erreur de sauvegarde locale', 'error');
       }
