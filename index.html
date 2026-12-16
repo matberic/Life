@@ -153,7 +153,80 @@
           </button>
         </div>
       </div>
+<!-- INDICATEUR CALORIQUE DU JOUR (SPORT + REPAS) & HISTORIQUE -->
+<section class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+  <div class="lg:col-span-6 bento-card p-5 sm:p-6 space-y-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Bilan calorique du jour</span>
+        <h2 class="text-lg font-bold text-white mt-0.5">Consommé vs Dépensé</h2>
+      </div>
+      <div class="flex gap-2">
+        <a href="./sport.html" class="px-3 py-1.5 rounded-full bg-[#181820] hover:bg-[#22222C] text-[11px] font-semibold text-zinc-200">Sport →</a>
+        <a href="./repas.html" class="px-3 py-1.5 rounded-full bg-[#181820] hover:bg-[#22222C] text-[11px] font-semibold text-zinc-200">Repas →</a>
+      </div>
+    </div>
+    <div id="dash-cal-balance" class="grid grid-cols-3 gap-3 pt-1"></div>
+    <p id="dash-cal-net" class="text-xs text-zinc-400"></p>
+  </div>
 
+  <div class="lg:col-span-6 bento-card p-5 sm:p-6 space-y-3">
+    <div>
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Historique</span>
+      <h2 class="text-lg font-bold text-white mt-0.5">Dernières journées & séances</h2>
+    </div>
+    <div id="dash-activity-history" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+  </div>
+</section>
+
+<script>
+  function renderDashboardCalorieBalanceAndHistory() {
+    try {
+      const st = JSON.parse(localStorage.getItem('kaizen_personal_dashboard_v3') || '{}');
+      const mealsKcal = (st.meals?.items || []).reduce((s, m) => s + Number(m.kcal || 0), 0);
+      const goalKcal = Number(st.meals?.goalKcal || 2100);
+
+      const prof = st.sportProfile || { heightCm: 178, age: 21, activityFactor: 1.55 };
+      const weightKg = Number(st.weight?.current || 72.4);
+      const bmr = Math.round((10 * weightKg) + (6.25 * (prof.heightCm || 178)) - (5 * (prof.age || 21)) + 5);
+      const maintenance = Math.round(bmr * (prof.activityFactor || 1.55));
+      const todayWorkouts = (st.workouts || []).filter(w => w.date === new Date().toLocaleDateString('fr-FR'));
+      const workoutKcal = todayWorkouts.reduce((s, w) => s + Number(w.kcal || 0), 0);
+      const totalBurned = maintenance + workoutKcal;
+      const diff = mealsKcal - totalBurned;
+
+      document.getElementById('dash-cal-balance').innerHTML = `
+        <div class="p-3 rounded-2xl bg-[#0C0C0F] border border-[#222228]">
+          <span class="text-[10px] uppercase text-zinc-500">Consommé</span>
+          <p class="text-lg font-bold text-white mt-0.5">${mealsKcal} <span class="text-xs font-normal text-zinc-400">/ ${goalKcal} kcal</span></p>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#0C0C0F] border border-[#222228]">
+          <span class="text-[10px] uppercase text-zinc-500">Dépensé (jour)</span>
+          <p class="text-lg font-bold text-sky-400 mt-0.5">${totalBurned} <span class="text-xs font-normal text-zinc-400">kcal</span></p>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#0C0C0F] border border-[#222228]">
+          <span class="text-[10px] uppercase text-zinc-500">Solde net</span>
+          <p class="text-lg font-bold ${diff > 0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5">${diff > 0 ? '+' + diff : diff} <span class="text-xs font-normal text-zinc-400">kcal</span></p>
+        </div>
+      `;
+
+      document.getElementById('dash-cal-net').innerHTML =
+        `Base + activité : <strong class="text-white">${maintenance} kcal</strong> · Séances sport aujourd'hui : <strong class="text-sky-400">+${workoutKcal} kcal</strong>`;
+
+      const histBox = document.getElementById('dash-activity-history');
+      const rows = [];
+      (st.workouts || []).slice(0, 4).forEach(w => {
+        rows.push(`<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0C0C0F] border border-[#222228] text-xs"><span class="text-white font-medium">🏋️ ${w.title}</span><span class="text-sky-400 font-semibold">${w.kcal} kcal · ${w.date}</span></div>`);
+      });
+      (st.mealHistory || []).slice(0, 4).forEach(h => {
+        rows.push(`<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0C0C0F] border border-[#222228] text-xs"><span class="text-white font-medium">🍽️ Repas archivés (${h.date})</span><span class="text-amber-300 font-semibold">${h.totalKcal} kcal</span></div>`);
+      });
+      histBox.innerHTML = rows.length ? rows.join('') : `<p class="text-xs text-zinc-500">Aucun historique enregistré pour le moment.</p>`;
+    } catch (e) {}
+  }
+  window.addEventListener('DOMContentLoaded', renderDashboardCalorieBalanceAndHistory);
+</script>
+      
       <!-- HEADER DYNAMIQUE -->
       <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
