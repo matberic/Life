@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Repas, Planning & Courses — Tableau de bord</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            obsidian: '#09090B',
+            bento: '#121215',
+            bentoHover: '#17171B',
+            borderSubtle: '#222226',
+            borderStrong: '#2E2E34',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #09090B; color: #F4F4F6; font-family: 'Inter', sans-serif; }
+    .bento-card { background-color: #121215; border: 1px solid #222226; border-radius: 18px; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.97) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
+
+  <div class="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6 animate-pop">
+
+    <!-- EN-TÊTE + RETOUR AU MENU -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1E1E24]">
+      <div class="flex items-center gap-3">
+        <a href="./index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#16161B] hover:bg-[#1F1F26] border border-[#2A2A32] text-xs font-semibold text-white transition active:scale-95">
+          <span>←</span>
+          <span>Retour au menu</span>
+        </a>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Nutrition, Planning & Courses</h1>
+          <p class="text-xs text-zinc-400">Calculateur d'aliments, planning 2 semaines, liste de courses & idées IA muscu</p>
+        </div>
+      </div>
+
+      <!-- ONGLETS -->
+      <div class="flex flex-wrap items-center gap-1.5 bg-[#121216] p-1.5 rounded-2xl border border-[#22222A]">
+        <button onclick="switchMealTab('today')" id="tab-btn-today" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white text-black">Repas & Aliments</button>
+        <button onclick="switchMealTab('calendar')" id="tab-btn-calendar" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition text-zinc-400 hover:text-white">Planning 2 Semaines</button>
+        <button onclick="switchMealTab('shopping')" id="tab-btn-shopping" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition text-zinc-400 hover:text-white">Liste de courses</button>
+        <button onclick="switchMealTab('ai')" id="tab-btn-ai" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition text-zinc-400 hover:text-white">Idées & Recettes IA</button>
+      </div>
+    </header>
+
+    <!-- ==================== ONGLET 1 : REPAS DU JOUR & BASE ALIMENTS ==================== -->
+    <section id="panel-today" class="space-y-5 animate-pop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- COMPOSITEUR DE REPAS -->
+        <div class="lg:col-span-7 bento-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Compositeur nutritionnel</span>
+              <h2 class="text-lg font-bold text-white mt-0.5">Composer un repas (grammes ou portions)</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-zinc-400">Objectif jour :</span>
+              <input type="number" id="daily-kcal-goal" onchange="updateDailyGoal(this.value)" class="w-24 bg-[#0C0C0F] border border-[#282832] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-white text-right">
+              <span class="text-xs text-zinc-400">kcal</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Moment</label>
+              <select id="comp-meal-type" class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs font-semibold text-white">
+                <option value="Petit-déj">Petit-déj</option>
+                <option value="Midi">Midi</option>
+                <option value="Collation">Collation</option>
+                <option value="Soir">Soir</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-zinc-400 mb-1">Nom du repas (auto ou personnalisé)</label>
+              <input type="text" id="comp-meal-desc" placeholder="Ex: Poulet grillé, riz basmati & brocolis" class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs text-white">
+            </div>
+          </div>
+
+          <!-- SÉLECTEUR D'ALIMENTS -->
+          <div class="p-4 rounded-2xl bg-[#0C0C0F] border border-[#222228] space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <select id="food-cat-filter" onchange="populateFoods()" class="sm:col-span-4 bg-[#141419] border border-[#292932] rounded-xl px-2.5 py-2 text-xs text-zinc-200"></select>
+              <input type="text" id="food-search" oninput="populateFoods()" placeholder="Rechercher (skyr, poulet, riz, œuf, avoine...)" class="sm:col-span-8 bg-[#141419] border border-[#292932] rounded-xl px-3 py-2 text-xs text-white">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <select id="food-select" onchange="onSelectFood()" class="sm:col-span-6 bg-[#141419] border border-[#292932] rounded-xl px-3 py-2 text-xs text-white"></select>
+              <select id="food-unit-mode" onchange="onUnitModeChange()" class="sm:col-span-2 bg-[#141419] border border-[#292932] rounded-xl px-2 py-2 text-xs text-zinc-200">
+                <option value="g">Grammes / ml</option>
+                <option value="portion">Portion(s)</option>
+              </select>
+              <div class="sm:col-span-2 flex items-center gap-1">
+                <input type="number" step="any" min="0.1" id="food-qty" value="150" class="w-full bg-[#141419] border border-[#292932] rounded-xl px-2.5 py-2 text-xs font-semibold text-white">
+                <span id="food-unit-lbl" class="text-[11px] text-zinc-400">g</span>
+              </div>
+              <button type="button" onclick="addDraftItem()" class="sm:col-span-2 py-2 px-3 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition">+ Ajouter</button>
+            </div>
+            <p id="food-hint" class="text-[11px] text-zinc-500"></p>
+          </div>
+
+          <!-- LISTE DES INGRÉDIENTS DU REPAS EN COURS -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">Ingrédients sélectionnés</span>
+              <span id="draft-macros-summary" class="font-semibold text-sky-300">0 kcal · P: 0g · G: 0g · L: 0g</span>
+            </div>
+            <div id="draft-items-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          </div>
+
+          <!-- ACTIONS DE SAUVEGARDE -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#222228]">
+            <div class="flex items-center gap-2">
+              <select id="target-calendar-day" class="bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs text-zinc-200"></select>
+              <button type="button" onclick="saveDraftToCalendarDay()" class="px-3.5 py-2 rounded-xl bg-[#1A1A22] hover:bg-[#24242F] border border-[#2E2E3A] text-xs font-semibold text-zinc-200 transition">
+                Planifier sur ce jour
+              </button>
+            </div>
+            <button type="button" onclick="saveDraftToToday()" class="px-5 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition">
+              ✓ Ajouter aux repas d'aujourd'hui
+            </button>
+          </div>
+        </div>
+
+        <!-- RÉSUMÉ DU JOUR (SYNCHRONISÉ TABLEAU DE BORD) -->
+        <div class="lg:col-span-5 bento-card p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Aujourd'hui</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">Menus validés du jour</h2>
+            <p id="today-macros-bar" class="text-xs text-zinc-400 mt-1">0 kcal</p>
+          </div>
+          <div id="today-meals-list" class="space-y-2.5"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : PLANIFICATION CALENDRIER (SEMAINE ACTUELLE + SUIVANTE) ==================== -->
+    <section id="panel-calendar" class="hidden space-y-5 animate-pop">
+      <div class="bento-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-400">Calendrier sur 14 jours</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">Semaine actuelle & Semaine suivante</h2>
+          </div>
+          <p class="text-xs text-zinc-400">Saisis tes menus directement par créneau ou copie une journée vers « Aujourd'hui »</p>
+        </div>
+
+        <div class="space-y-6">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-3">Semaine actuelle</h3>
+            <div id="calendar-week-1" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3"></div>
+          </div>
+
+          <div class="pt-4 border-t border-[#1F1F26]">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-3">Semaine suivante</h3>
+            <div id="calendar-week-2" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 3 : LISTE DE COURSES PAR CATÉGORIES ÉDITABLES ==================== -->
+    <section id="panel-shopping" class="hidden space-y-5 animate-pop">
+      <div class="bento-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#1F1F26]">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Courses & Rayons</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">Liste de courses par catégorie</h2>
+            <p class="text-xs text-zinc-400">Ajoute, renomme ou supprime tes catégories et note tes produits directement dedans</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="new-shop-cat-name" placeholder="Nouvelle catégorie (ex: Surgelés, Épices...)" class="bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs text-white w-56">
+            <button type="button" onclick="addShoppingCategory()" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition">+ Catégorie</button>
+            <button type="button" onclick="clearCheckedShoppingItems()" class="px-3.5 py-2 rounded-xl bg-[#1A1A22] hover:bg-[#24242F] border border-[#2E2E3A] text-xs font-medium text-zinc-300 transition">Vider cochés</button>
+          </div>
+        </div>
+
+        <div id="shopping-categories-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 4 : IDÉES & RECETTES IA (MUSCU / DIET) ==================== -->
+    <section id="panel-ai" class="hidden space-y-5 animate-pop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bento-card p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Assistant Culinaire & Muscu</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">Transformer tes envies en recettes fit / muscu</h2>
+            <p class="text-xs text-zinc-400 mt-1">Génère un prompt prêt à coller dans Gemini avec tes calories/macros cibles pour obtenir des recettes adaptées et des alternatives plus saines.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Tes envies du moment (plats, saveurs, ingrédients au frigo)</label>
+              <textarea id="ai-cravings" rows="3" placeholder="Ex: J'ai envie d'un burger maison, de pâtes crémeuses ou d'un dessert chocolaté, mais riche en protéines..." class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl p-3 text-xs text-white focus:outline-none focus:border-sky-400"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Objectif musculation</label>
+                <select id="ai-goal" class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs font-semibold text-white">
+                  <option value="Prise de muscle propre (surplus léger + riche en protéines)">Prise de muscle propre</option>
+                  <option value="Sèche / Perte de gras (déficit calorique, haute satiété, max protéines)">Sèche / Perte de gras</option>
+                  <option value="Maintien & performance sportive">Maintien & performance</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Temps de préparation max</label>
+                <select id="ai-prep-time" class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs font-semibold text-white">
+                  <option value="10-15 minutes (rapide / étudiant-alternant)">10-15 min (express)</option>
+                  <option value="20-30 minutes">20-30 min</option>
+                  <option value="Batch cooking pour 3-4 gamelles">Batch cooking (gamelles)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" onclick="generateAiPrompt(true)" class="px-4 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition">
+                Copier le prompt & ouvrir Gemini ↗
+              </button>
+              <button type="button" onclick="generateAiPrompt(false)" class="px-4 py-2.5 rounded-full bg-[#1A1A22] hover:bg-[#24242F] border border-[#2E2E3A] text-xs font-semibold text-zinc-200 transition">
+                Générer le prompt ici
+              </button>
+            </div>
+          </div>
+
+          <div id="ai-prompt-output-box" class="hidden space-y-2 pt-2">
+            <label class="block text-[11px] font-semibold text-sky-400">Prompt prêt à coller dans Gemini :</label>
+            <textarea id="ai-prompt-text" rows="6" readonly class="w-full bg-[#0B0B0E] border border-[#282832] rounded-xl p-3 text-xs text-zinc-300"></textarea>
+          </div>
+        </div>
+
+        <!-- ALTERNATIVES DIET INSTANTANÉES -->
+        <div class="lg:col-span-6 bento-card p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Swaps Muscu & Diet</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">Alternatives rapides à tes envies gourmandes</h2>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3.5 rounded-2xl bg-[#0C0C0F] border border-[#222228]">
+              <p class="font-semibold text-white">Envie de Burger / Fast-food</p>
+              <p class="text-zinc-400 mt-1">Pain burger brioché + steak haché 5% + tranche de cheddar + sauce yaourt grec/moutarde/cornichons + potatoes au four/Airfryer (~560 kcal · 42g protéines).</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#0C0C0F] border border-[#222228]">
+              <p class="font-semibold text-white">Envie de Pâtes carbonara / crème</p>
+              <p class="text-zinc-400 mt-1">Pâtes complètes + allumettes de bacon (-3% MG) + crème liquide 4% ou fromage blanc 0% + jaune d'œuf + parmesan (~540 kcal · 38g protéines).</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#0C0C0F] border border-[#222228]">
+              <p class="font-semibold text-white">Envie de Dessert sucré / Tiramisu</p>
+              <p class="text-zinc-400 mt-1">Skyr nature 0% + cacao pur non sucré + 1 carré de chocolat noir 85% râpé + 1 biscuit spéculoos émietté (~230 kcal · 18g protéines).</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#0C0C0F] border border-[#222228]">
+              <p class="font-semibold text-white">Envie de Tacos / Wrap gratiné</p>
+              <p class="text-zinc-400 mt-1">Tortilla blé + aiguillettes de poulet épicées + poivrons grillés + cancoillotte ail (seulement 125 kcal/100g) (~490 kcal · 44g protéines).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kaizen_personal_dashboard_v3';
+
+    const FOOD_CATALOG = [
+      { id: 'vp1', nom: 'Blanc de poulet / filet (cuit)', categorie: 'Viandes & Poissons', kcal: 165, prot: 31.0, gluc: 0.0, lip: 3.6, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'filet (150g)' },
+      { id: 'vp4', nom: 'Escalope de dinde (cuite)', categorie: 'Viandes & Poissons', kcal: 145, prot: 29.0, gluc: 0.0, lip: 2.5, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'escalope (150g)' },
+      { id: 'vp5', nom: 'Steak haché 5% MG (cuit)', categorie: 'Viandes & Poissons', kcal: 148, prot: 27.0, gluc: 0.0, lip: 5.0, uniteDefaut: 'portion', poidsPortion: 125, labelPortion: 'steak (125g)' },
+      { id: 'vp16', nom: 'Pavé de saumon frais / cuit', categorie: 'Viandes & Poissons', kcal: 208, prot: 20.5, gluc: 0.0, lip: 13.6, uniteDefaut: 'g', poidsPortion: 140, labelPortion: 'pavé (140g)' },
+      { id: 'vp19', nom: 'Thon en boîte au naturel', categorie: 'Viandes & Poissons', kcal: 116, prot: 26.0, gluc: 0.0, lip: 1.2, uniteDefaut: 'g', poidsPortion: 140, labelPortion: 'boîte (140g)' },
+      { id: 'vp23', nom: 'Œuf entier moyen (~60g)', categorie: 'Viandes & Poissons', kcal: 143, prot: 12.5, gluc: 0.7, lip: 10.0, uniteDefaut: 'portion', poidsPortion: 60, labelPortion: 'œuf (60g)' },
+      { id: 'vp26', nom: 'Whey protéine en poudre', categorie: 'Viandes & Poissons', kcal: 390, prot: 78.0, gluc: 6.0, lip: 6.5, uniteDefaut: 'portion', poidsPortion: 30, labelPortion: 'scoop (30g)' },
+      { id: 'fcu1', nom: 'Riz basmati / blanc cuit', categorie: 'Féculents & Pain', kcal: 130, prot: 2.7, gluc: 28.0, lip: 0.3, uniteDefaut: 'g', poidsPortion: 200, labelPortion: 'assiette (200g)' },
+      { id: 'fc1', nom: 'Riz basmati cru (sec)', categorie: 'Féculents & Pain', kcal: 354, prot: 8.2, gluc: 78.0, lip: 0.7, uniteDefaut: 'g', poidsPortion: 75, labelPortion: 'portion crue (75g)' },
+      { id: 'fcu4', nom: 'Pâtes cuites nature', categorie: 'Féculents & Pain', kcal: 138, prot: 4.8, gluc: 27.5, lip: 0.7, uniteDefaut: 'g', poidsPortion: 220, labelPortion: 'assiette (220g)' },
+      { id: 'fc4', nom: 'Pâtes sèches crues', categorie: 'Féculents & Pain', kcal: 359, prot: 12.5, gluc: 72.0, lip: 1.5, uniteDefaut: 'g', poidsPortion: 85, labelPortion: 'portion crue (85g)' },
+      { id: 'fcu15', nom: 'Patate douce rôtie / vapeur', categorie: 'Féculents & Pain', kcal: 92, prot: 1.7, gluc: 21.0, lip: 0.2, uniteDefaut: 'g', poidsPortion: 200, labelPortion: 'portion (200g)' },
+      { id: 'fcu7', nom: 'Frites / Potatoes au four Airfryer', categorie: 'Féculents & Pain', kcal: 185, prot: 2.8, gluc: 29.0, lip: 6.2, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'portion (150g)' },
+      { id: 'fc9', nom: 'Flocons d’avoine secs', categorie: 'Féculents & Pain', kcal: 372, prot: 13.5, gluc: 60.0, lip: 7.0, uniteDefaut: 'g', poidsPortion: 50, labelPortion: 'portion (50g)' },
+      { id: 'fcu18', nom: 'Pain complet / aux céréales', categorie: 'Féculents & Pain', kcal: 252, prot: 9.4, gluc: 44.0, lip: 2.8, uniteDefaut: 'g', poidsPortion: 50, labelPortion: 'tranche (50g)' },
+      { id: 'fcu19', nom: 'Tortilla wrap blé', categorie: 'Féculents & Pain', kcal: 308, prot: 8.3, gluc: 51.5, lip: 7.0, uniteDefaut: 'portion', poidsPortion: 60, labelPortion: 'galette (60g)' },
+      { id: 'fr20', nom: 'Skyr nature 0%', categorie: 'Fromages & Laitiers', kcal: 63, prot: 10.5, gluc: 4.0, lip: 0.2, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'pot (150g)' },
+      { id: 'fr21', nom: 'Fromage blanc 0% MG', categorie: 'Fromages & Laitiers', kcal: 46, prot: 8.0, gluc: 3.8, lip: 0.1, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'bol (150g)' },
+      { id: 'fr19', nom: 'Cancoillotte nature / ail', categorie: 'Fromages & Laitiers', kcal: 125, prot: 13.5, gluc: 1.5, lip: 7.0, uniteDefaut: 'portion', poidsPortion: 30, labelPortion: 'c. à soupe (30g)' },
+      { id: 'fr1', nom: 'Comté AOP', categorie: 'Fromages & Laitiers', kcal: 412, prot: 27.0, gluc: 0.5, lip: 34.0, uniteDefaut: 'portion', poidsPortion: 30, labelPortion: 'morceau (30g)' },
+      { id: 'fr14', nom: 'Mozzarella boule / râpée', categorie: 'Fromages & Laitiers', kcal: 265, prot: 18.0, gluc: 2.0, lip: 20.5, uniteDefaut: 'g', poidsPortion: 62, labelPortion: 'demi-boule (62g)' },
+      { id: 'leg1', nom: 'Brocoli cuit / vapeur', categorie: 'Légumes & Fruits', kcal: 35, prot: 2.8, gluc: 4.0, lip: 0.4, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'portion (150g)' },
+      { id: 'leg2', nom: 'Haricots verts cuits', categorie: 'Légumes & Fruits', kcal: 31, prot: 1.8, gluc: 5.2, lip: 0.1, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'portion (150g)' },
+      { id: 'leg3', nom: 'Courgette / Poivron / Tomate', categorie: 'Légumes & Fruits', kcal: 24, prot: 1.1, gluc: 3.5, lip: 0.3, uniteDefaut: 'g', poidsPortion: 150, labelPortion: 'portion (150g)' },
+      { id: 'frt1', nom: 'Banane', categorie: 'Légumes & Fruits', kcal: 90, prot: 1.1, gluc: 20.5, lip: 0.3, uniteDefaut: 'portion', poidsPortion: 120, labelPortion: 'banane (120g)' },
+      { id: 'frt2', nom: 'Pomme', categorie: 'Légumes & Fruits', kcal: 52, prot: 0.3, gluc: 12.6, lip: 0.2, uniteDefaut: 'portion', poidsPortion: 150, labelPortion: 'pomme (150g)' },
+      { id: 'cs6', nom: 'Huile d’olive vierge', categorie: 'Sauces & Extras', kcal: 884, prot: 0.0, gluc: 0.0, lip: 100.0, uniteDefaut: 'portion', poidsPortion: 10, labelPortion: 'c. à soupe (10g)' },
+      { id: 'pd12', nom: 'Pâte à tartiner noisettes / Beurre de cacahuète', categorie: 'Sauces & Extras', kcal: 560, prot: 14.0, gluc: 35.0, lip: 40.0, uniteDefaut: 'portion', poidsPortion: 15, labelPortion: 'c. à café (15g)' }
+    ];
+
+    const DEFAULT_SHOPPING_CATEGORIES = [
+      { id: 'sc_viandes', name: 'Viandes / Poissons', items: [{ id: 'si1', label: 'Escalopes de poulet (1 kg)', checked: false }, { id: 'si2', label: 'Steaks hachés 5% MG', checked: false }] },
+      { id: 'sc_legumes', name: 'Légumes', items: [{ id: 'si3', label: 'Brocolis & haricots verts', checked: false }] },
+      { id: 'sc_feculents', name: 'Féculents', items: [{ id: 'si4', label: 'Riz basmati & flocons d’avoine', checked: false }] },
+      { id: 'sc_boissons', name: 'Boissons', items: [{ id: 'si5', label: 'Eau pétillante / Ice Tea Zéro', checked: false }] },
+      { id: 'sc_fromages', name: 'Fromages', items: [{ id: 'si6', label: 'Skyr 0% & Comté', checked: false }] },
+      { id: 'sc_desserts', name: 'Desserts', items: [{ id: 'si7', label: 'Compotes sans sucres ajoutés', checked: false }] },
+      { id: 'sc_apero', name: 'Apéro', items: [] },
+      { id: 'sc_petitdej', name: 'Petit-déj', items: [{ id: 'si8', label: 'Œufs plein air (x12)', checked: false }] },
+      { id: 'sc_hygiene', name: 'Hygiène', items: [] }
+    ];
+
+    let dashState = loadState();
+    let draftIngredients = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        if (!parsed.meals) parsed.meals = { goalKcal: 2100, items: [] };
+        if (!Array.isArray(parsed.customFoods)) parsed.customFoods = [];
+        if (!parsed.mealCalendar) parsed.mealCalendar = {};
+        if (!Array.isArray(parsed.shoppingCategories) || parsed.shoppingCategories.length === 0) {
+          parsed.shoppingCategories = JSON.parse(JSON.stringify(DEFAULT_SHOPPING_CATEGORIES));
+        }
+        return parsed;
+      } catch (e) {
+        return {
+          meals: { goalKcal: 2100, items: [] },
+          customFoods: [],
+          mealCalendar: {},
+          shoppingCategories: JSON.parse(JSON.stringify(DEFAULT_SHOPPING_CATEGORIES))
+        };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dashState));
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-full bg-[#18181E] border border-emerald-500/30 text-xs font-medium text-white shadow-xl animate-pop';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 200); }, 2500);
+    }
+
+    function getAllFoods() {
+      return [...FOOD_CATALOG, ...(dashState.customFoods || [])];
+    }
+
+    // ==================== NAVIGATION ONGLETS ====================
+    function switchMealTab(tab) {
+      ['today', 'calendar', 'shopping', 'ai'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white text-black';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold transition text-zinc-400 hover:text-white';
+        }
+      });
+    }
+
+    // ==================== ONGLET 1 : COMPOSITEUR & REPAS DU JOUR ====================
+    function initFoodControls() {
+      const all = getAllFoods();
+      const cats = ['ALL', ...new Set(all.map(f => f.categorie))];
+      document.getElementById('food-cat-filter').innerHTML = cats.map(c =>
+        `<option value="${escapeHtml(c)}">${c === 'ALL' ? 'Toutes catégories (' + all.length + ')' : escapeHtml(c)}</option>`
+      ).join('');
+      document.getElementById('daily-kcal-goal').value = dashState.meals.goalKcal || 2100;
+      populateFoods();
+      renderDraftItems();
+      renderTodayMeals();
+    }
+
+    function populateFoods() {
+      const cat = document.getElementById('food-cat-filter').value;
+      const q = (document.getElementById('food-search').value || '').toLowerCase().trim();
+      const sel = document.getElementById('food-select');
+      const filtered = getAllFoods().filter(f => (cat === 'ALL' || f.categorie === cat) && (!q || f.nom.toLowerCase().includes(q)));
+      sel.innerHTML = filtered.map(f => `<option value="${f.id}">${escapeHtml(f.nom)} (${f.kcal} kcal/100g)</option>`).join('');
+      onSelectFood();
+    }
+
+    function onSelectFood() {
+      const food = getAllFoods().find(f => f.id === document.getElementById('food-select').value);
+      if (!food) return;
+      document.getElementById('food-unit-mode').value = food.uniteDefaut === 'portion' ? 'portion' : 'g';
+      onUnitModeChange(true);
+      document.getElementById('food-hint').textContent = food.labelPortion
+        ? `Portion standard : 1 ${food.labelPortion} ≈ ${Math.round((food.kcal * food.poidsPortion) / 100)} kcal`
+        : '';
+    }
+
+    function onUnitModeChange(reset = false) {
+      const food = getAllFoods().find(f => f.id === document.getElementById('food-select').value);
+      const mode = document.getElementById('food-unit-mode').value;
+      const qtyEl = document.getElementById('food-qty');
+      const lbl = document.getElementById('food-unit-lbl');
+      if (!food) return;
+      if (mode === 'portion') {
+        lbl.textContent = 'portion(s)';
+        if (reset) qtyEl.value = 1;
+      } else {
+        lbl.textContent = food.uniteDefaut === 'ml' ? 'ml' : 'g';
+        if (reset) qtyEl.value = food.poidsPortion || 100;
+      }
+    }
+
+    function addDraftItem() {
+      const food = getAllFoods().find(f => f.id === document.getElementById('food-select').value);
+      const qty = parseFloat(document.getElementById('food-qty').value);
+      const mode = document.getElementById('food-unit-mode').value;
+      if (!food || isNaN(qty) || qty <= 0) return;
+
+      const grams = mode === 'portion' ? qty * (food.poidsPortion || 100) : qty;
+      const displayQty = mode === 'portion' ? `${qty} portion(s) (${Math.round(grams)}g)` : `${qty} g`;
+      const factor = grams / 100;
+
+      draftIngredients.push({
+        foodId: food.id,
+        name: food.nom,
+        displayQty,
+        kcal: Math.round(food.kcal * factor),
+        p: Number((food.prot * factor).toFixed(1)),
+        g: Number((food.gluc * factor).toFixed(1)),
+        l: Number((food.lip * factor).toFixed(1))
+      });
+
+      const descInput = document.getElementById('comp-meal-desc');
+      if (!descInput.value.trim()) {
+        descInput.value = draftIngredients.map(x => x.name.split(' (')[0]).slice(0, 3).join(', ');
+      }
+      renderDraftItems();
+    }
+
+    function removeDraftItem(idx) {
+      draftIngredients.splice(idx, 1);
+      renderDraftItems();
+    }
+
+    function renderDraftItems() {
+      const list = document.getElementById('draft-items-list');
+      const totKcal = draftIngredients.reduce((s, x) => s + x.kcal, 0);
+      const totP = draftIngredients.reduce((s, x) => s + x.p, 0);
+      const totG = draftIngredients.reduce((s, x) => s + x.g, 0);
+      const totL = draftIngredients.reduce((s, x) => s + x.l, 0);
+      document.getElementById('draft-macros-summary').textContent = `${totKcal} kcal · P: ${totP.toFixed(0)}g · G: ${totG.toFixed(0)}g · L: ${totL.toFixed(0)}g`;
+
+      if (draftIngredients.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-500 py-3 text-center bg-[#0C0C0F] rounded-xl border border-dashed border-[#222228]">Aucun aliment ajouté pour l'instant.</p>`;
+        return;
+      }
+
+      list.innerHTML = draftIngredients.map((item, idx) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0C0C0F] border border-[#222228] text-xs">
+          <div class="truncate pr-2">
+            <span class="font-medium text-white">${escapeHtml(item.name)}</span>
+            <span class="text-zinc-400 ml-1">(${escapeHtml(item.displayQty)})</span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-semibold text-sky-300">${item.kcal} kcal</span>
+            <button type="button" onclick="removeDraftItem(${idx})" class="text-zinc-500 hover:text-rose-400">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateDailyGoal(val) {
+      const num = parseInt(val, 10);
+      if (num > 500) {
+        dashState.meals.goalKcal = num;
+        saveState();
+        renderTodayMeals();
+        showToast(`Objectif mis à jour : ${num} kcal`);
+      }
+    }
+
+    function saveDraftToToday() {
+      const type = document.getElementById('comp-meal-type').value;
+      const kcal = draftIngredients.reduce((s, x) => s + x.kcal, 0);
+      const protein = Number(draftIngredients.reduce((s, x) => s + x.p, 0).toFixed(1));
+      const carbs = Number(draftIngredients.reduce((s, x) => s + x.g, 0).toFixed(1));
+      const fat = Number(draftIngredients.reduce((s, x) => s + x.l, 0).toFixed(1));
+      const desc = document.getElementById('comp-meal-desc').value.trim() || 'Repas composé';
+
+      dashState.meals.items.push({
+        id: 'm_' + Date.now(),
+        type,
+        desc,
+        kcal,
+        protein,
+        carbs,
+        fat,
+        ingredients: JSON.parse(JSON.stringify(draftIngredients))
+      });
+
+      draftIngredients = [];
+      document.getElementById('comp-meal-desc').value = '';
+      saveState();
+      renderDraftItems();
+      renderTodayMeals();
+      showToast('Repas ajouté au tableau de bord !');
+    }
+
+    function deleteTodayMeal(id) {
+      dashState.meals.items = dashState.meals.items.filter(m => m.id !== id);
+      saveState();
+      renderTodayMeals();
+      showToast('Repas supprimé');
+    }
+
+    function renderTodayMeals() {
+      const list = document.getElementById('today-meals-list');
+      const items = dashState.meals.items || [];
+      const totKcal = items.reduce((s, m) => s + Number(m.kcal || 0), 0);
+      const totP = items.reduce((s, m) => s + Number(m.protein || 0), 0);
+      const totG = items.reduce((s, m) => s + Number(m.carbs || 0), 0);
+      const totL = items.reduce((s, m) => s + Number(m.fat || 0), 0);
+
+      document.getElementById('today-macros-bar').innerHTML =
+        `<strong class="text-white">${totKcal} / ${dashState.meals.goalKcal} kcal</strong> · P: <span class="text-sky-300">${totP.toFixed(0)}g</span> · G: <span class="text-amber-300">${totG.toFixed(0)}g</span> · L: <span class="text-rose-300">${totL.toFixed(0)}g</span>`;
+
+      if (items.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-500">Aucun repas validé aujourd'hui.</p>`;
+        return;
+      }
+
+      list.innerHTML = items.map(m => `
+        <div class="p-3.5 rounded-2xl bg-[#0C0C0F] border border-[#222228] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">${escapeHtml(m.type)}</span>
+            <p class="text-xs font-semibold text-white truncate">${escapeHtml(m.desc)}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">${m.kcal} kcal · P: ${(m.protein || 0).toFixed(0)}g · G: ${(m.carbs || 0).toFixed(0)}g · L: ${(m.fat || 0).toFixed(0)}g</p>
+          </div>
+          <button type="button" onclick="deleteTodayMeal('${m.id}')" class="text-xs text-zinc-500 hover:text-rose-400 px-2">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== ONGLET 2 : PLANIFICATION CALENDRIER (14 JOURS) ====================
+    function getTwoWeeksDates() {
+      const now = new Date();
+      const dayOfWeek = now.getDay(); // 0 = Dim, 1 = Lun
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + diffToMonday);
+
+      const days = [];
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        const label = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+        days.push({ iso, label: label.charAt(0).toUpperCase() + label.slice(1), isToday: iso === now.toISOString().slice(0, 10) });
+      }
+      return days;
+    }
+
+    function renderTwoWeeksCalendar() {
+      const days = getTwoWeeksDates();
+      const targetSel = document.getElementById('target-calendar-day');
+      targetSel.innerHTML = days.map(d => `<option value="${d.iso}">${escapeHtml(d.label)}</option>`).join('');
+
+      const renderCard = (d) => {
+        const entry = dashState.mealCalendar[d.iso] || { breakfast: '', lunch: '', snack: '', dinner: '' };
+        return `
+          <div class="p-3.5 rounded-2xl border flex flex-col justify-between gap-2.5 ${d.isToday ? 'bg-sky-950/20 border-sky-400/50' : 'bg-[#0C0C0F] border-[#222228]'}">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold ${d.isToday ? 'text-sky-300' : 'text-white'}">${escapeHtml(d.label)}</span>
+                ${d.isToday ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300 font-semibold">Aujourd’hui</span>' : ''}
+              </div>
+
+              <div>
+                <label class="block text-[10px] text-zinc-500">Petit-déj</label>
+                <input type="text" value="${escapeHtml(entry.breakfast || '')}" onchange="updateCalendarSlot('${d.iso}', 'breakfast', this.value)" placeholder="Ex: Skyr + avoine" class="w-full bg-[#131318] border border-[#24242E] rounded-lg px-2 py-1 text-[11px] text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-500">Midi</label>
+                <input type="text" value="${escapeHtml(entry.lunch || '')}" onchange="updateCalendarSlot('${d.iso}', 'lunch', this.value)" placeholder="Ex: Poulet + riz" class="w-full bg-[#131318] border border-[#24242E] rounded-lg px-2 py-1 text-[11px] text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-500">Collation</label>
+                <input type="text" value="${escapeHtml(entry.snack || '')}" onchange="updateCalendarSlot('${d.iso}', 'snack', this.value)" placeholder="Ex: Banane + whey" class="w-full bg-[#131318] border border-[#24242E] rounded-lg px-2 py-1 text-[11px] text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-500">Soir</label>
+                <input type="text" value="${escapeHtml(entry.dinner || '')}" onchange="updateCalendarSlot('${d.iso}', 'dinner', this.value)" placeholder="Ex: Saumon + légumes" class="w-full bg-[#131318] border border-[#24242E] rounded-lg px-2 py-1 text-[11px] text-white">
+              </div>
+            </div>
+
+            <button type="button" onclick="pushCalendarDayToToday('${d.iso}')" class="w-full py-1.5 rounded-xl bg-[#181820] hover:bg-[#22222D] text-[10px] font-semibold text-zinc-200 transition">
+              Envoyer vers Aujourd'hui
+            </button>
+          </div>
+        `;
+      };
+
+      document.getElementById('calendar-week-1').innerHTML = days.slice(0, 7).map(renderCard).join('');
+      document.getElementById('calendar-week-2').innerHTML = days.slice(7, 14).map(renderCard).join('');
+    }
+
+    function updateCalendarSlot(iso, slot, val) {
+      if (!dashState.mealCalendar[iso]) dashState.mealCalendar[iso] = { breakfast: '', lunch: '', snack: '', dinner: '' };
+      dashState.mealCalendar[iso][slot] = val.trim();
+      saveState();
+    }
+
+    function saveDraftToCalendarDay() {
+      const iso = document.getElementById('target-calendar-day').value;
+      const type = document.getElementById('comp-meal-type').value;
+      const desc = document.getElementById('comp-meal-desc').value.trim() || 'Repas planifié';
+      const kcal = draftIngredients.reduce((s, x) => s + x.kcal, 0);
+      const label = kcal > 0 ? `${desc} (${kcal} kcal)` : desc;
+
+      const slotMap = { 'Petit-déj': 'breakfast', 'Midi': 'lunch', 'Collation': 'snack', 'Soir': 'dinner' };
+      updateCalendarSlot(iso, slotMap[type] || 'lunch', label);
+      renderTwoWeeksCalendar();
+      showToast(`Menu planifié sur le ${iso}`);
+    }
+
+    function pushCalendarDayToToday(iso) {
+      const entry = dashState.mealCalendar[iso];
+      if (!entry) return;
+      const mapping = [
+        { type: 'Petit-déj', text: entry.breakfast, estKcal: 420 },
+        { type: 'Midi', text: entry.lunch, estKcal: 650 },
+        { type: 'Collation', text: entry.snack, estKcal: 250 },
+        { type: 'Soir', text: entry.dinner, estKcal: 600 }
+      ];
+      let added = 0;
+      mapping.forEach(m => {
+        if (m.text && m.text.trim()) {
+          const matchKcal = m.text.match(/\((\d+)\s*kcal\)/i);
+          dashState.meals.items.push({
+            id: 'm_cal_' + Date.now() + '_' + added,
+            type: m.type,
+            desc: m.text,
+            kcal: matchKcal ? parseInt(matchKcal[1], 10) : m.estKcal,
+            protein: 30,
+            carbs: 50,
+            fat: 15
+          });
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveState();
+        renderTodayMeals();
+        showToast(`${added} repas envoyés vers Aujourd'hui`);
+      } else {
+        showToast('Aucun repas renseigné sur ce jour');
+      }
+    }
+
+    // ==================== ONGLET 3 : LISTE DE COURSES PAR CATÉGORIES ÉDITABLES ====================
+    function renderShoppingCategories() {
+      const grid = document.getElementById('shopping-categories-grid');
+      grid.innerHTML = dashState.shoppingCategories.map(cat => `
+        <div class="p-4 rounded-2xl bg-[#0C0C0F] border border-[#222228] flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#1D1D24]">
+              <input type="text" value="${escapeHtml(cat.name)}" onchange="renameShoppingCategory('${cat.id}', this.value)" class="bg-transparent text-xs font-bold uppercase tracking-wider text-sky-400 focus:bg-[#15151C] focus:text-white rounded px-1.5 py-0.5 w-full">
+              <button type="button" onclick="deleteShoppingCategory('${cat.id}')" class="text-xs text-zinc-500 hover:text-rose-400 px-1.5" title="Supprimer la catégorie">✕</button>
+            </div>
+
+            <div class="space-y-1.5">
+              ${cat.items.map(item => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#131318] border border-[#202028] text-xs">
+                  <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingItem('${cat.id}', '${item.id}')" class="w-3.5 h-3.5 rounded accent-emerald-400">
+                    <span class="truncate ${item.checked ? 'line-through text-zinc-500' : 'text-zinc-200'}">${escapeHtml(item.label)}</span>
+                  </label>
+                  <button type="button" onclick="deleteShoppingItem('${cat.id}', '${item.id}')" class="text-zinc-600 hover:text-rose-400 text-[11px]">✕</button>
+                </div>
+              `).join('')}
+              ${cat.items.length === 0 ? `<p class="text-[11px] text-zinc-600 italic">Aucun article</p>` : ''}
+            </div>
+          </div>
+
+          <form onsubmit="addShoppingItem(event, '${cat.id}')" class="flex items-center gap-1.5 pt-2 border-t border-[#1D1D24]">
+            <input type="text" id="shop-input-${cat.id}" placeholder="Ajouter un produit..." class="flex-1 bg-[#131318] border border-[#282832] rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold">+</button>
+          </form>
+        </div>
+      `).join('');
+    }
+
+    function addShoppingCategory() {
+      const input = document.getElementById('new-shop-cat-name');
+      const name = input.value.trim();
+      if (!name) return;
+      dashState.shoppingCategories.push({ id: 'sc_' + Date.now(), name, items: [] });
+      input.value = '';
+      saveState();
+      renderShoppingCategories();
+      showToast(`Catégorie « ${name} » ajoutée`);
+    }
+
+    function renameShoppingCategory(catId, newName) {
+      const cat = dashState.shoppingCategories.find(c => c.id === catId);
+      if (cat && newName.trim()) {
+        cat.name = newName.trim();
+        saveState();
+      }
+    }
+
+    function deleteShoppingCategory(catId) {
+      dashState.shoppingCategories = dashState.shoppingCategories.filter(c => c.id !== catId);
+      saveState();
+      renderShoppingCategories();
+      showToast('Catégorie supprimée');
+    }
+
+    function addShoppingItem(e, catId) {
+      e.preventDefault();
+      const input = document.getElementById(`shop-input-${catId}`);
+      const label = input.value.trim();
+      if (!label) return;
+      const cat = dashState.shoppingCategories.find(c => c.id === catId);
+      if (cat) {
+        cat.items.push({ id: 'si_' + Date.now(), label, checked: false });
+        input.value = '';
+        saveState();
+        renderShoppingCategories();
+      }
+    }
+
+    function toggleShoppingItem(catId, itemId) {
+      const cat = dashState.shoppingCategories.find(c => c.id === catId);
+      const item = cat?.items.find(i => i.id === itemId);
+      if (item) {
+        item.checked = !item.checked;
+        saveState();
+        renderShoppingCategories();
+      }
+    }
+
+    function deleteShoppingItem(catId, itemId) {
+      const cat = dashState.shoppingCategories.find(c => c.id === catId);
+      if (cat) {
+        cat.items = cat.items.filter(i => i.id !== itemId);
+        saveState();
+        renderShoppingCategories();
+      }
+    }
+
+    function clearCheckedShoppingItems() {
+      dashState.shoppingCategories.forEach(c => {
+        c.items = c.items.filter(i => !i.checked);
+      });
+      saveState();
+      renderShoppingCategories();
+      showToast('Articles cochés retirés');
+    }
+
+    // ==================== ONGLET 4 : GÉNÉRATEUR DE PROMPT IA RECETTES MUSCU ====================
+    function generateAiPrompt(openGemini) {
+      const cravings = document.getElementById('ai-cravings').value.trim() || 'Des plats gourmands mais équilibrés';
+      const goal = document.getElementById('ai-goal').value;
+      const prep = document.getElementById('ai-prep-time').value;
+      const targetKcal = dashState.meals.goalKcal || 2100;
+
+      const prompt = `Agis comme un coach nutrition et cuisinier spécialisé en musculation.\n` +
+        `Mon objectif : ${goal}.\n` +
+        `Mon budget calorique journalier cible : environ ${targetKcal} kcal/jour.\n` +
+        `Temps de préparation souhaité : ${prep}.\n` +
+        `Mes envies actuelles : "${cravings}".\n\n` +
+        `Propose-moi 3 recettes détaillées avec :\n` +
+        `1. Les ingrédients exacts en grammes\n` +
+        `2. Les étapes rapides de préparation\n` +
+        `3. Les calories et macronutriments (Protéines, Glucides, Lipides) par portion\n` +
+        `4. Des astuces d'alternatives "diet / haute teneur en protéines" pour remplacer les ingrédients trop gras ou sucrés sans perdre le goût.`;
+
+      const box = document.getElementById('ai-prompt-output-box');
+      const textarea = document.getElementById('ai-prompt-text');
+      textarea.value = prompt;
+      box.classList.remove('hidden');
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(prompt).catch(() => {});
+      }
+      showToast('Prompt copié dans le presse-papiers !');
+
+      if (openGemini) {
+        window.open('https://gemini.google.com/app', '_blank');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initFoodControls();
+      renderTwoWeeksCalendar();
+      renderShoppingCategories();
+    });
+  </script>
+</body>
+</html>
