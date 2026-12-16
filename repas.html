@@ -51,29 +51,29 @@
         </a>
         <div>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Nutrition, Planning & Courses</h1>
-          <p class="text-xs text-zinc-400">Calculateur d'aliments, planning 2 semaines, liste de courses & idées IA muscu</p>
+          <p class="text-xs text-zinc-400">Calculateur d'aliments, édition de repas, historique, planning 2 semaines & courses</p>
         </div>
       </div>
 
       <!-- ONGLETS -->
       <div class="flex flex-wrap items-center gap-1.5 bg-[#121216] p-1.5 rounded-2xl border border-[#22222A]">
-        <button onclick="switchMealTab('today')" id="tab-btn-today" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white text-black">Repas & Aliments</button>
+        <button onclick="switchMealTab('today')" id="tab-btn-today" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-white text-black">Repas & Historique</button>
         <button onclick="switchMealTab('calendar')" id="tab-btn-calendar" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition text-zinc-400 hover:text-white">Planning 2 Semaines</button>
         <button onclick="switchMealTab('shopping')" id="tab-btn-shopping" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition text-zinc-400 hover:text-white">Liste de courses</button>
         <button onclick="switchMealTab('ai')" id="tab-btn-ai" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition text-zinc-400 hover:text-white">Idées & Recettes IA</button>
       </div>
     </header>
 
-    <!-- ==================== ONGLET 1 : REPAS DU JOUR & BASE ALIMENTS ==================== -->
+    <!-- ==================== ONGLET 1 : REPAS DU JOUR, ÉDITION & HISTORIQUE ==================== -->
     <section id="panel-today" class="space-y-5 animate-pop">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-        <!-- COMPOSITEUR DE REPAS -->
+        <!-- COMPOSITEUR / ÉDITEUR DE REPAS -->
         <div class="lg:col-span-7 bento-card p-5 sm:p-6 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Compositeur nutritionnel</span>
-              <h2 class="text-lg font-bold text-white mt-0.5">Composer un repas (grammes ou portions)</h2>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400" id="editor-mode-label">Compositeur nutritionnel</span>
+              <h2 class="text-lg font-bold text-white mt-0.5" id="editor-heading">Composer un repas (grammes ou portions)</h2>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-xs text-zinc-400">Objectif jour :</span>
@@ -93,7 +93,7 @@
               </select>
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[11px] text-zinc-400 mb-1">Nom du repas (auto ou personnalisé)</label>
+              <label class="block text-[11px] text-zinc-400 mb-1">Nom du repas</label>
               <input type="text" id="comp-meal-desc" placeholder="Ex: Poulet grillé, riz basmati & brocolis" class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs text-white">
             </div>
           </div>
@@ -120,43 +120,78 @@
             <p id="food-hint" class="text-[11px] text-zinc-500"></p>
           </div>
 
-          <!-- LISTE DES INGRÉDIENTS DU REPAS EN COURS -->
+          <!-- LISTE DES INGRÉDIENTS + AJUSTEMENT MANUEL SI BESOIN -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-zinc-400">Ingrédients sélectionnés</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-zinc-400">Ingrédients & macros du repas</span>
               <span id="draft-macros-summary" class="font-semibold text-sky-300">0 kcal · P: 0g · G: 0g · L: 0g</span>
             </div>
-            <div id="draft-items-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+            <div id="draft-items-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+
+            <div class="grid grid-cols-4 gap-2 pt-1">
+              <div>
+                <label class="block text-[10px] text-zinc-500">Kcal repas</label>
+                <input type="number" id="manual-meal-kcal" oninput="syncManualOverride('kcal', this.value)" placeholder="Auto" class="w-full bg-[#0C0C0F] border border-[#262630] rounded-lg px-2 py-1 text-xs text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-500">Protéines (g)</label>
+                <input type="number" step="0.1" id="manual-meal-p" oninput="syncManualOverride('protein', this.value)" placeholder="Auto" class="w-full bg-[#0C0C0F] border border-[#262630] rounded-lg px-2 py-1 text-xs text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-500">Glucides (g)</label>
+                <input type="number" step="0.1" id="manual-meal-g" oninput="syncManualOverride('carbs', this.value)" placeholder="Auto" class="w-full bg-[#0C0C0F] border border-[#262630] rounded-lg px-2 py-1 text-xs text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-500">Lipides (g)</label>
+                <input type="number" step="0.1" id="manual-meal-l" oninput="syncManualOverride('fat', this.value)" placeholder="Auto" class="w-full bg-[#0C0C0F] border border-[#262630] rounded-lg px-2 py-1 text-xs text-white">
+              </div>
+            </div>
           </div>
 
-          <!-- ACTIONS DE SAUVEGARDE -->
+          <!-- ACTIONS DE SAUVEGARDE / ÉDITION -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#222228]">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <select id="target-calendar-day" class="bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs text-zinc-200"></select>
               <button type="button" onclick="saveDraftToCalendarDay()" class="px-3.5 py-2 rounded-xl bg-[#1A1A22] hover:bg-[#24242F] border border-[#2E2E3A] text-xs font-semibold text-zinc-200 transition">
                 Planifier sur ce jour
               </button>
+              <button type="button" id="cancel-edit-btn" onclick="cancelMealEdit()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 transition">
+                Annuler l'édition
+              </button>
             </div>
-            <button type="button" onclick="saveDraftToToday()" class="px-5 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition">
+            <button type="button" id="submit-meal-btn" onclick="saveOrUpdateTodayMeal()" class="px-5 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition">
               ✓ Ajouter aux repas d'aujourd'hui
             </button>
           </div>
         </div>
 
-        <!-- RÉSUMÉ DU JOUR (SYNCHRONISÉ TABLEAU DE BORD) -->
-        <div class="lg:col-span-5 bento-card p-5 sm:p-6 space-y-4">
-          <div>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Aujourd'hui</span>
-            <h2 class="text-lg font-bold text-white mt-0.5">Menus validés du jour</h2>
-            <p id="today-macros-bar" class="text-xs text-zinc-400 mt-1">0 kcal</p>
+        <!-- COLONNE DROITE : REPAS DU JOUR (ÉDITABLES) + HISTORIQUE JOURS PRÉCÉDENTS -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bento-card p-5 sm:p-6 space-y-4">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Aujourd'hui</span>
+              <h2 class="text-lg font-bold text-white mt-0.5">Menus validés du jour</h2>
+              <p id="today-macros-bar" class="text-xs text-zinc-400 mt-1">0 kcal</p>
+            </div>
+            <div id="today-meals-list" class="space-y-2.5"></div>
           </div>
-          <div id="today-meals-list" class="space-y-2.5"></div>
+
+          <div class="bento-card p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Archive</span>
+                <h2 class="text-sm font-bold text-white mt-0.5">Historique des repas des jours précédents</h2>
+              </div>
+              <button type="button" onclick="archiveYesterdayDemo()" class="text-[11px] text-zinc-400 hover:text-white underline">Archiver la journée</button>
+            </div>
+            <div id="meal-history-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
         </div>
 
       </div>
     </section>
 
-    <!-- ==================== ONGLET 2 : PLANIFICATION CALENDRIER (SEMAINE ACTUELLE + SUIVANTE) ==================== -->
+    <!-- ==================== ONGLET 2 : PLANIFICATION CALENDRIER (14 JOURS) ==================== -->
     <section id="panel-calendar" class="hidden space-y-5 animate-pop">
       <div class="bento-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -253,7 +288,6 @@
           </div>
         </div>
 
-        <!-- ALTERNATIVES DIET INSTANTANÉES -->
         <div class="lg:col-span-6 bento-card p-5 sm:p-6 space-y-4">
           <div>
             <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Swaps Muscu & Diet</span>
@@ -332,12 +366,27 @@
 
     let dashState = loadState();
     let draftIngredients = [];
+    let editingMealId = null;
+    let manualOverride = { kcal: null, protein: null, carbs: null, fat: null };
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
         if (!parsed.meals) parsed.meals = { goalKcal: 2100, items: [] };
+        if (!Array.isArray(parsed.mealHistory)) {
+          parsed.mealHistory = [
+            {
+              date: 'Hier',
+              totalKcal: 1940,
+              items: [
+                { id: 'h1', type: 'Petit-déj', desc: 'Flocons d’avoine + Skyr + banane', kcal: 460, protein: 26, carbs: 64, fat: 9, ingredients: [] },
+                { id: 'h2', type: 'Midi', desc: 'Blanc de poulet + riz basmati + brocolis', kcal: 690, protein: 52, carbs: 74, fat: 9, ingredients: [] },
+                { id: 'h3', type: 'Soir', desc: 'Steak haché 5% + patate douce', kcal: 790, protein: 46, carbs: 85, fat: 22, ingredients: [] }
+              ]
+            }
+          ];
+        }
         if (!Array.isArray(parsed.customFoods)) parsed.customFoods = [];
         if (!parsed.mealCalendar) parsed.mealCalendar = {};
         if (!Array.isArray(parsed.shoppingCategories) || parsed.shoppingCategories.length === 0) {
@@ -347,6 +396,7 @@
       } catch (e) {
         return {
           meals: { goalKcal: 2100, items: [] },
+          mealHistory: [],
           customFoods: [],
           mealCalendar: {},
           shoppingCategories: JSON.parse(JSON.stringify(DEFAULT_SHOPPING_CATEGORIES))
@@ -371,7 +421,6 @@
       return [...FOOD_CATALOG, ...(dashState.customFoods || [])];
     }
 
-    // ==================== NAVIGATION ONGLETS ====================
     function switchMealTab(tab) {
       ['today', 'calendar', 'shopping', 'ai'].forEach(t => {
         document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
@@ -384,7 +433,6 @@
       });
     }
 
-    // ==================== ONGLET 1 : COMPOSITEUR & REPAS DU JOUR ====================
     function initFoodControls() {
       const all = getAllFoods();
       const cats = ['ALL', ...new Set(all.map(f => f.categorie))];
@@ -395,6 +443,7 @@
       populateFoods();
       renderDraftItems();
       renderTodayMeals();
+      renderMealHistory();
     }
 
     function populateFoods() {
@@ -451,6 +500,7 @@
         l: Number((food.lip * factor).toFixed(1))
       });
 
+      manualOverride = { kcal: null, protein: null, carbs: null, fat: null };
       const descInput = document.getElementById('comp-meal-desc');
       if (!descInput.value.trim()) {
         descInput.value = draftIngredients.map(x => x.name.split(' (')[0]).slice(0, 3).join(', ');
@@ -460,19 +510,45 @@
 
     function removeDraftItem(idx) {
       draftIngredients.splice(idx, 1);
+      manualOverride = { kcal: null, protein: null, carbs: null, fat: null };
       renderDraftItems();
+    }
+
+    function syncManualOverride(field, val) {
+      manualOverride[field] = val === '' ? null : (parseFloat(val) || 0);
+      updateDraftSummaryText();
+    }
+
+    function getComputedDraftMacros() {
+      const baseKcal = draftIngredients.reduce((s, x) => s + x.kcal, 0);
+      const baseP = Number(draftIngredients.reduce((s, x) => s + x.p, 0).toFixed(1));
+      const baseG = Number(draftIngredients.reduce((s, x) => s + x.g, 0).toFixed(1));
+      const baseL = Number(draftIngredients.reduce((s, x) => s + x.l, 0).toFixed(1));
+      return {
+        kcal: manualOverride.kcal !== null ? manualOverride.kcal : baseKcal,
+        protein: manualOverride.protein !== null ? manualOverride.protein : baseP,
+        carbs: manualOverride.carbs !== null ? manualOverride.carbs : baseG,
+        fat: manualOverride.fat !== null ? manualOverride.fat : baseL
+      };
+    }
+
+    function updateDraftSummaryText() {
+      const m = getComputedDraftMacros();
+      document.getElementById('draft-macros-summary').textContent =
+        `${Math.round(m.kcal)} kcal · P: ${m.protein.toFixed(0)}g · G: ${m.carbs.toFixed(0)}g · L: ${m.fat.toFixed(0)}g`;
     }
 
     function renderDraftItems() {
       const list = document.getElementById('draft-items-list');
-      const totKcal = draftIngredients.reduce((s, x) => s + x.kcal, 0);
-      const totP = draftIngredients.reduce((s, x) => s + x.p, 0);
-      const totG = draftIngredients.reduce((s, x) => s + x.g, 0);
-      const totL = draftIngredients.reduce((s, x) => s + x.l, 0);
-      document.getElementById('draft-macros-summary').textContent = `${totKcal} kcal · P: ${totP.toFixed(0)}g · G: ${totG.toFixed(0)}g · L: ${totL.toFixed(0)}g`;
+      const m = getComputedDraftMacros();
+      document.getElementById('manual-meal-kcal').value = manualOverride.kcal !== null ? manualOverride.kcal : '';
+      document.getElementById('manual-meal-p').value = manualOverride.protein !== null ? manualOverride.protein : '';
+      document.getElementById('manual-meal-g').value = manualOverride.carbs !== null ? manualOverride.carbs : '';
+      document.getElementById('manual-meal-l').value = manualOverride.fat !== null ? manualOverride.fat : '';
+      updateDraftSummaryText();
 
       if (draftIngredients.length === 0) {
-        list.innerHTML = `<p class="text-xs text-zinc-500 py-3 text-center bg-[#0C0C0F] rounded-xl border border-dashed border-[#222228]">Aucun aliment ajouté pour l'instant.</p>`;
+        list.innerHTML = `<p class="text-xs text-zinc-500 py-2.5 text-center bg-[#0C0C0F] rounded-xl border border-dashed border-[#222228]">Aucun aliment ajouté (ou saisis directement les valeurs ci-dessous).</p>`;
         return;
       }
 
@@ -490,6 +566,40 @@
       `).join('');
     }
 
+    function editTodayMeal(id) {
+      const meal = dashState.meals.items.find(m => m.id === id);
+      if (!meal) return;
+      editingMealId = id;
+      document.getElementById('comp-meal-type').value = meal.type || 'Midi';
+      document.getElementById('comp-meal-desc').value = meal.desc || '';
+      draftIngredients = Array.isArray(meal.ingredients) ? JSON.parse(JSON.stringify(meal.ingredients)) : [];
+      manualOverride = {
+        kcal: Number(meal.kcal || 0),
+        protein: Number(meal.protein || 0),
+        carbs: Number(meal.carbs || 0),
+        fat: Number(meal.fat || 0)
+      };
+
+      document.getElementById('editor-mode-label').textContent = 'Mode édition';
+      document.getElementById('editor-heading').textContent = `Modifier : ${meal.desc}`;
+      document.getElementById('submit-meal-btn').textContent = '✓ Mettre à jour ce repas';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      renderDraftItems();
+      showToast('Repas chargé dans l’éditeur');
+    }
+
+    function cancelMealEdit() {
+      editingMealId = null;
+      draftIngredients = [];
+      manualOverride = { kcal: null, protein: null, carbs: null, fat: null };
+      document.getElementById('comp-meal-desc').value = '';
+      document.getElementById('editor-mode-label').textContent = 'Compositeur nutritionnel';
+      document.getElementById('editor-heading').textContent = 'Composer un repas (grammes ou portions)';
+      document.getElementById('submit-meal-btn').textContent = '✓ Ajouter aux repas d\'aujourd\'hui';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      renderDraftItems();
+    }
+
     function updateDailyGoal(val) {
       const num = parseInt(val, 10);
       if (num > 500) {
@@ -500,34 +610,38 @@
       }
     }
 
-    function saveDraftToToday() {
+    function saveOrUpdateTodayMeal() {
       const type = document.getElementById('comp-meal-type').value;
-      const kcal = draftIngredients.reduce((s, x) => s + x.kcal, 0);
-      const protein = Number(draftIngredients.reduce((s, x) => s + x.p, 0).toFixed(1));
-      const carbs = Number(draftIngredients.reduce((s, x) => s + x.g, 0).toFixed(1));
-      const fat = Number(draftIngredients.reduce((s, x) => s + x.l, 0).toFixed(1));
       const desc = document.getElementById('comp-meal-desc').value.trim() || 'Repas composé';
+      const m = getComputedDraftMacros();
 
-      dashState.meals.items.push({
-        id: 'm_' + Date.now(),
+      const payload = {
+        id: editingMealId || ('m_' + Date.now()),
         type,
         desc,
-        kcal,
-        protein,
-        carbs,
-        fat,
+        kcal: Math.round(m.kcal),
+        protein: Number(m.protein.toFixed(1)),
+        carbs: Number(m.carbs.toFixed(1)),
+        fat: Number(m.fat.toFixed(1)),
         ingredients: JSON.parse(JSON.stringify(draftIngredients))
-      });
+      };
 
-      draftIngredients = [];
-      document.getElementById('comp-meal-desc').value = '';
+      if (editingMealId) {
+        const idx = dashState.meals.items.findIndex(x => x.id === editingMealId);
+        if (idx >= 0) dashState.meals.items[idx] = payload;
+        showToast('Repas mis à jour !');
+      } else {
+        dashState.meals.items.push(payload);
+        showToast('Repas ajouté au tableau de bord !');
+      }
+
       saveState();
-      renderDraftItems();
+      cancelMealEdit();
       renderTodayMeals();
-      showToast('Repas ajouté au tableau de bord !');
     }
 
     function deleteTodayMeal(id) {
+      if (editingMealId === id) cancelMealEdit();
       dashState.meals.items = dashState.meals.items.filter(m => m.id !== id);
       saveState();
       renderTodayMeals();
@@ -557,15 +671,73 @@
             <p class="text-xs font-semibold text-white truncate">${escapeHtml(m.desc)}</p>
             <p class="text-[11px] text-zinc-500 mt-0.5">${m.kcal} kcal · P: ${(m.protein || 0).toFixed(0)}g · G: ${(m.carbs || 0).toFixed(0)}g · L: ${(m.fat || 0).toFixed(0)}g</p>
           </div>
-          <button type="button" onclick="deleteTodayMeal('${m.id}')" class="text-xs text-zinc-500 hover:text-rose-400 px-2">✕</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editTodayMeal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-[#181820] hover:bg-[#22222D] text-[11px] font-medium text-sky-300">Éditer</button>
+            <button type="button" onclick="deleteTodayMeal('${m.id}')" class="text-xs text-zinc-500 hover:text-rose-400 px-1.5">✕</button>
+          </div>
         </div>
       `).join('');
     }
 
-    // ==================== ONGLET 2 : PLANIFICATION CALENDRIER (14 JOURS) ====================
+    function archiveYesterdayDemo() {
+      const items = dashState.meals.items || [];
+      if (items.length === 0) {
+        showToast('Ajoute au moins un repas pour archiver la journée');
+        return;
+      }
+      const totalKcal = items.reduce((s, m) => s + Number(m.kcal || 0), 0);
+      dashState.mealHistory.unshift({
+        date: new Date().toLocaleDateString('fr-FR'),
+        totalKcal,
+        items: JSON.parse(JSON.stringify(items))
+      });
+      saveState();
+      renderMealHistory();
+      showToast('Journée enregistrée dans l’historique');
+    }
+
+    function reuseHistoryMeal(histIdx, mealIdx) {
+      const src = dashState.mealHistory[histIdx]?.items?.[mealIdx];
+      if (!src) return;
+      dashState.meals.items.push({
+        ...JSON.parse(JSON.stringify(src)),
+        id: 'm_hist_' + Date.now()
+      });
+      saveState();
+      renderTodayMeals();
+      showToast(`« ${src.desc} » ajouté aux repas d'aujourd'hui`);
+    }
+
+    function renderMealHistory() {
+      const box = document.getElementById('meal-history-list');
+      const hist = dashState.mealHistory || [];
+      if (hist.length === 0) {
+        box.innerHTML = `<p class="text-xs text-zinc-500">Aucun historique enregistré pour l'instant.</p>`;
+        return;
+      }
+
+      box.innerHTML = hist.map((dayObj, hIdx) => `
+        <div class="p-3 rounded-2xl bg-[#0C0C0F] border border-[#222228] space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-white">${escapeHtml(dayObj.date)}</span>
+            <span class="font-semibold text-amber-300">${dayObj.totalKcal} kcal</span>
+          </div>
+          <div class="space-y-1">
+            ${(dayObj.items || []).map((it, mIdx) => `
+              <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 bg-[#131318] px-2.5 py-1.5 rounded-xl">
+                <span class="truncate"><strong class="text-zinc-400">${escapeHtml(it.type)}:</strong> ${escapeHtml(it.desc)} (${it.kcal} kcal)</span>
+                <button type="button" onclick="reuseHistoryMeal(${hIdx}, ${mIdx})" class="text-[10px] font-semibold text-sky-400 hover:underline shrink-0">+ Reprendre</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== ONGLET 2 : CALENDRIER 14 JOURS ====================
     function getTwoWeeksDates() {
       const now = new Date();
-      const dayOfWeek = now.getDay(); // 0 = Dim, 1 = Lun
+      const dayOfWeek = now.getDay();
       const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
       const monday = new Date(now);
       monday.setDate(now.getDate() + diffToMonday);
@@ -583,8 +755,7 @@
 
     function renderTwoWeeksCalendar() {
       const days = getTwoWeeksDates();
-      const targetSel = document.getElementById('target-calendar-day');
-      targetSel.innerHTML = days.map(d => `<option value="${d.iso}">${escapeHtml(d.label)}</option>`).join('');
+      document.getElementById('target-calendar-day').innerHTML = days.map(d => `<option value="${d.iso}">${escapeHtml(d.label)}</option>`).join('');
 
       const renderCard = (d) => {
         const entry = dashState.mealCalendar[d.iso] || { breakfast: '', lunch: '', snack: '', dinner: '' };
@@ -595,7 +766,6 @@
                 <span class="text-xs font-bold ${d.isToday ? 'text-sky-300' : 'text-white'}">${escapeHtml(d.label)}</span>
                 ${d.isToday ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300 font-semibold">Aujourd’hui</span>' : ''}
               </div>
-
               <div>
                 <label class="block text-[10px] text-zinc-500">Petit-déj</label>
                 <input type="text" value="${escapeHtml(entry.breakfast || '')}" onchange="updateCalendarSlot('${d.iso}', 'breakfast', this.value)" placeholder="Ex: Skyr + avoine" class="w-full bg-[#131318] border border-[#24242E] rounded-lg px-2 py-1 text-[11px] text-white">
@@ -613,7 +783,6 @@
                 <input type="text" value="${escapeHtml(entry.dinner || '')}" onchange="updateCalendarSlot('${d.iso}', 'dinner', this.value)" placeholder="Ex: Saumon + légumes" class="w-full bg-[#131318] border border-[#24242E] rounded-lg px-2 py-1 text-[11px] text-white">
               </div>
             </div>
-
             <button type="button" onclick="pushCalendarDayToToday('${d.iso}')" class="w-full py-1.5 rounded-xl bg-[#181820] hover:bg-[#22222D] text-[10px] font-semibold text-zinc-200 transition">
               Envoyer vers Aujourd'hui
             </button>
@@ -635,9 +804,8 @@
       const iso = document.getElementById('target-calendar-day').value;
       const type = document.getElementById('comp-meal-type').value;
       const desc = document.getElementById('comp-meal-desc').value.trim() || 'Repas planifié';
-      const kcal = draftIngredients.reduce((s, x) => s + x.kcal, 0);
+      const kcal = Math.round(getComputedDraftMacros().kcal);
       const label = kcal > 0 ? `${desc} (${kcal} kcal)` : desc;
-
       const slotMap = { 'Petit-déj': 'breakfast', 'Midi': 'lunch', 'Collation': 'snack', 'Soir': 'dinner' };
       updateCalendarSlot(iso, slotMap[type] || 'lunch', label);
       renderTwoWeeksCalendar();
@@ -678,7 +846,7 @@
       }
     }
 
-    // ==================== ONGLET 3 : LISTE DE COURSES PAR CATÉGORIES ÉDITABLES ====================
+    // ==================== ONGLET 3 : LISTE DE COURSES ====================
     function renderShoppingCategories() {
       const grid = document.getElementById('shopping-categories-grid');
       grid.innerHTML = dashState.shoppingCategories.map(cat => `
@@ -686,9 +854,8 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#1D1D24]">
               <input type="text" value="${escapeHtml(cat.name)}" onchange="renameShoppingCategory('${cat.id}', this.value)" class="bg-transparent text-xs font-bold uppercase tracking-wider text-sky-400 focus:bg-[#15151C] focus:text-white rounded px-1.5 py-0.5 w-full">
-              <button type="button" onclick="deleteShoppingCategory('${cat.id}')" class="text-xs text-zinc-500 hover:text-rose-400 px-1.5" title="Supprimer la catégorie">✕</button>
+              <button type="button" onclick="deleteShoppingCategory('${cat.id}')" class="text-xs text-zinc-500 hover:text-rose-400 px-1.5">✕</button>
             </div>
-
             <div class="space-y-1.5">
               ${cat.items.map(item => `
                 <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#131318] border border-[#202028] text-xs">
@@ -702,7 +869,6 @@
               ${cat.items.length === 0 ? `<p class="text-[11px] text-zinc-600 italic">Aucun article</p>` : ''}
             </div>
           </div>
-
           <form onsubmit="addShoppingItem(event, '${cat.id}')" class="flex items-center gap-1.5 pt-2 border-t border-[#1D1D24]">
             <input type="text" id="shop-input-${cat.id}" placeholder="Ajouter un produit..." class="flex-1 bg-[#131318] border border-[#282832] rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
             <button type="submit" class="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold">+</button>
@@ -724,10 +890,7 @@
 
     function renameShoppingCategory(catId, newName) {
       const cat = dashState.shoppingCategories.find(c => c.id === catId);
-      if (cat && newName.trim()) {
-        cat.name = newName.trim();
-        saveState();
-      }
+      if (cat && newName.trim()) { cat.name = newName.trim(); saveState(); }
     }
 
     function deleteShoppingCategory(catId) {
@@ -754,32 +917,22 @@
     function toggleShoppingItem(catId, itemId) {
       const cat = dashState.shoppingCategories.find(c => c.id === catId);
       const item = cat?.items.find(i => i.id === itemId);
-      if (item) {
-        item.checked = !item.checked;
-        saveState();
-        renderShoppingCategories();
-      }
+      if (item) { item.checked = !item.checked; saveState(); renderShoppingCategories(); }
     }
 
     function deleteShoppingItem(catId, itemId) {
       const cat = dashState.shoppingCategories.find(c => c.id === catId);
-      if (cat) {
-        cat.items = cat.items.filter(i => i.id !== itemId);
-        saveState();
-        renderShoppingCategories();
-      }
+      if (cat) { cat.items = cat.items.filter(i => i.id !== itemId); saveState(); renderShoppingCategories(); }
     }
 
     function clearCheckedShoppingItems() {
-      dashState.shoppingCategories.forEach(c => {
-        c.items = c.items.filter(i => !i.checked);
-      });
+      dashState.shoppingCategories.forEach(c => { c.items = c.items.filter(i => !i.checked); });
       saveState();
       renderShoppingCategories();
       showToast('Articles cochés retirés');
     }
 
-    // ==================== ONGLET 4 : GÉNÉRATEUR DE PROMPT IA RECETTES MUSCU ====================
+    // ==================== ONGLET 4 : PROMPT IA ====================
     function generateAiPrompt(openGemini) {
       const cravings = document.getElementById('ai-cravings').value.trim() || 'Des plats gourmands mais équilibrés';
       const goal = document.getElementById('ai-goal').value;
@@ -797,19 +950,11 @@
         `3. Les calories et macronutriments (Protéines, Glucides, Lipides) par portion\n` +
         `4. Des astuces d'alternatives "diet / haute teneur en protéines" pour remplacer les ingrédients trop gras ou sucrés sans perdre le goût.`;
 
-      const box = document.getElementById('ai-prompt-output-box');
-      const textarea = document.getElementById('ai-prompt-text');
-      textarea.value = prompt;
-      box.classList.remove('hidden');
-
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(prompt).catch(() => {});
-      }
+      document.getElementById('ai-prompt-text').value = prompt;
+      document.getElementById('ai-prompt-output-box').classList.remove('hidden');
+      if (navigator.clipboard) navigator.clipboard.writeText(prompt).catch(() => {});
       showToast('Prompt copié dans le presse-papiers !');
-
-      if (openGemini) {
-        window.open('https://gemini.google.com/app', '_blank');
-      }
+      if (openGemini) window.open('https://gemini.google.com/app', '_blank');
     }
 
     function escapeHtml(str) {
