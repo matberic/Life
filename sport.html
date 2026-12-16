@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sport — Tableau de bord personnel</title>
+  <title>Sport & Profil</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,13 +36,13 @@
     .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
-<body class="min-h-screen pb-14">
+<body class="min-h-screen pb-16">
 
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
-  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-5 animate-pop">
+  <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6 animate-pop">
 
-    <!-- EN-TÊTE + BOUTON RETOUR AU MENU -->
+    <!-- EN-TÊTE -->
     <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1E1E24]">
       <div class="flex items-center gap-3">
         <a href="./index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#16161B] hover:bg-[#1F1F26] border border-[#2A2A32] text-xs font-semibold text-white transition active:scale-95">
@@ -50,26 +50,103 @@
           <span>Retour au menu</span>
         </a>
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Module Sport & Séances</h1>
-          <p class="text-xs text-zinc-400">Suivi série par série, groupes musculaires variés, cardio salle & tapis inclinable</p>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Sport, Profil & Séances</h1>
+          <p class="text-xs text-zinc-400">Séries modulables, tapis de course, dépense quotidienne, planning semaine & historique</p>
         </div>
       </div>
 
-      <button onclick="saveAndSyncWorkout()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition active:scale-95 self-start sm:self-auto">
-        <span>✓</span>
-        <span>Enregistrer & envoyer au tableau de bord</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="saveAsWeeklyTemplate()" class="px-4 py-2.5 rounded-full bg-[#18181E] hover:bg-[#22222B] border border-[#2C2C36] text-xs font-semibold text-zinc-200 transition active:scale-95">
+          Modèle pour la semaine
+        </button>
+        <button onclick="saveAndSyncWorkout()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition active:scale-95">
+          <span>✓</span>
+          <span>Valider & envoyer au tableau de bord</span>
+        </button>
+      </div>
     </header>
 
-    <!-- GRILLE PRINCIPALE -->
+    <!-- SECTION 1 : PROFIL PHYSIQUE, IMC, SUIVI POIDS & DÉPENSE CALORIQUE QUOTIDIENNE -->
+    <section class="bento-card p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-[#1F1F25]">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Profil & Métabolisme</span>
+          <h2 class="text-lg font-bold text-white mt-0.5">Taille, Poids, IMC & Dépense calorique du jour</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="bmi-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">IMC : --</span>
+          <span id="tdee-badge" class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">Dépense jour : -- kcal</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Paramètres profil -->
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Taille (cm)</label>
+            <input type="number" min="120" max="240" id="prof-height" oninput="updateProfileMetrics()" class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-sm font-semibold text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Poids actuel (kg)</label>
+            <input type="number" step="0.1" min="35" max="250" id="prof-weight" oninput="updateProfileMetrics()" class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-sm font-semibold text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Âge</label>
+            <input type="number" min="14" max="99" id="prof-age" oninput="updateProfileMetrics()" class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-sm font-semibold text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Activité du jour</label>
+            <select id="prof-activity" onchange="updateProfileMetrics()" class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-2.5 py-2 text-xs font-semibold text-white">
+              <option value="1.2">Sédentaire (bureau)</option>
+              <option value="1.375">Légère (marche/cours)</option>
+              <option value="1.55">Modérée (alternance + sport)</option>
+              <option value="1.725">Active (sport intense)</option>
+              <option value="1.9">Très active</option>
+            </select>
+          </div>
+
+          <div class="col-span-2 sm:col-span-4 p-3.5 rounded-2xl bg-[#0C0C0F] border border-[#22222A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-zinc-300 space-y-0.5" id="energy-breakdown">
+              Calcul en cours...
+            </div>
+            <button type="button" onclick="logWeightEntry()" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition shrink-0">
+              + Enregistrer ce poids dans l'historique
+            </button>
+          </div>
+        </div>
+
+        <!-- Édition & historique du poids dans le temps -->
+        <div class="lg:col-span-5 p-4 rounded-2xl bg-[#0C0C0F] border border-[#22222A] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Historique & édition du poids</span>
+            <span class="text-[11px] text-zinc-500">Modifiable à tout moment</span>
+          </div>
+          <div id="weight-log-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 : PLANIFICATION DE LA SEMAINE (COCHAGE DIRECT) -->
+    <section class="bento-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-400">Organisation hebdomadaire</span>
+          <h2 class="text-lg font-bold text-white mt-0.5">Planning de la semaine · Coche tes séances ou charge-les</h2>
+        </div>
+        <span class="text-xs text-zinc-400">Clique sur un jour pour charger sa séance ou coche-la directement</span>
+      </div>
+      <div id="week-planner-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
+    </section>
+
+    <!-- SECTION 3 : SÉANCE EN COURS (SÉRIE PAR SÉRIE + REMPLACEMENT EXO) + TAPIS -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-      <!-- COLONNE GAUCHE : SÉANCE & EXERCICES SÉRIE PAR SÉRIE -->
+      <!-- SÉANCE & EXERCICES SÉRIE PAR SÉRIE -->
       <section class="lg:col-span-7 bento-card p-5 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex-1">
             <label class="block text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Nom de la séance</label>
-            <input type="text" id="workout-title" value="Séance Salle · Pecs / Dos + Tapis" class="w-full bg-[#0C0C0F] border border-[#26262E] rounded-xl px-3.5 py-2 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
+            <input type="text" id="workout-title" value="Séance Dos / Pecs + Tapis" class="w-full bg-[#0C0C0F] border border-[#26262E] rounded-xl px-3.5 py-2 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
           </div>
           <div class="w-full sm:w-36">
             <label class="block text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Horaire</label>
@@ -77,18 +154,18 @@
           </div>
         </div>
 
-        <!-- AJOUTER UN EXERCICE PAR GROUPE MUSCULAIRE / CARDIO -->
+        <!-- AJOUTER UN EXERCICE PAR GROUPE -->
         <div class="p-4 rounded-2xl bg-[#0C0C0F] border border-[#222228] space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white">Choisir un groupe & un exercice (<span id="exo-total-count">0</span> exos)</span>
-            <span id="total-session-stats" class="text-xs font-semibold text-sky-400">0 kcal estimées</span>
+            <span class="text-xs font-semibold text-white">Ajouter un exercice (<span id="exo-total-count">0</span> disponibles)</span>
+            <span id="total-session-stats" class="text-xs font-semibold text-sky-400">0 kcal séance</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <select id="exo-category" onchange="populateExerciseCatalog()" class="sm:col-span-4 bg-[#141419] border border-[#292932] rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-sky-400">
               <option value="ALL">Tous les groupes</option>
-              <option value="Pecs">Pecs</option>
               <option value="Dos">Dos</option>
+              <option value="Pecs">Pecs</option>
               <option value="Jambes">Jambes</option>
               <option value="Épaules">Épaules</option>
               <option value="Biceps">Biceps</option>
@@ -105,14 +182,14 @@
           </div>
         </div>
 
-        <!-- LISTE DES EXERCICES AVEC SÉRIES INDIVIDUELLES -->
+        <!-- LISTE DES EXERCICES (COCHAGE + SÉRIE PAR SÉRIE + REMPLACEMENT) -->
         <div id="exercises-container" class="space-y-4"></div>
       </section>
 
-      <!-- COLONNE DROITE : CALCULATEUR TAPIS DE COURSE + SÉANCES ENREGISTRÉES -->
+      <!-- COLONNE DROITE : TAPIS DE COURSE + HISTORIQUE DES SÉANCES -->
       <section class="lg:col-span-5 space-y-5">
 
-        <!-- CALCULATEUR TAPIS DE COURSE (VITESSE + PENTE + DÉPENSE) -->
+        <!-- CALCULATEUR TAPIS DE COURSE -->
         <div class="bento-card p-5 sm:p-6 bg-gradient-to-br from-[#141824] via-[#121215] to-[#121215] space-y-4">
           <div class="flex items-center justify-between">
             <div>
@@ -125,15 +202,15 @@
           <div class="grid grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] text-zinc-400 mb-1">Vitesse (km/h)</label>
-              <input type="number" step="0.1" min="0.5" max="25" id="tapis-speed" value="6.0" oninput="calculateTapis()" class="w-full bg-[#0B0B0E] border border-[#292932] rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
+              <input type="number" step="0.1" min="0.5" max="25" id="tapis-speed" value="6.0" oninput="calculateTapis()" class="w-full bg-[#0B0B0E] border border-[#292932] rounded-xl px-3 py-2 text-sm font-semibold text-white">
             </div>
             <div>
               <label class="block text-[11px] text-zinc-400 mb-1">Pente (%)</label>
-              <input type="number" step="0.5" min="0" max="30" id="tapis-incline" value="5.0" oninput="calculateTapis()" class="w-full bg-[#0B0B0E] border border-[#292932] rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
+              <input type="number" step="0.5" min="0" max="30" id="tapis-incline" value="5.0" oninput="calculateTapis()" class="w-full bg-[#0B0B0E] border border-[#292932] rounded-xl px-3 py-2 text-sm font-semibold text-white">
             </div>
             <div>
               <label class="block text-[11px] text-zinc-400 mb-1">Durée (min)</label>
-              <input type="number" step="1" min="1" max="240" id="tapis-duration" value="30" oninput="calculateTapis()" class="w-full bg-[#0B0C0F] border border-[#292932] rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
+              <input type="number" step="1" min="1" max="240" id="tapis-duration" value="30" oninput="calculateTapis()" class="w-full bg-[#0B0B0E] border border-[#292932] rounded-xl px-3 py-2 text-sm font-semibold text-white">
             </div>
           </div>
 
@@ -144,18 +221,19 @@
               <p class="text-[11px] text-zinc-500 mt-0.5" id="tapis-detail-result">Distance : 3.00 km · Pente 5% · MET 0.0</p>
             </div>
             <button type="button" onclick="addTapisToSession()" class="px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-black text-xs font-semibold transition active:scale-95 shrink-0">
-              + Intégrer à la séance
+              + Intégrer
             </button>
           </div>
         </div>
 
-        <!-- SÉANCES SAUVEGARDÉES (SYNCHRONISÉES AVEC LE TABLEAU DE BORD) -->
+        <!-- HISTORIQUE DES SÉANCES EFFECTUÉES -->
         <div class="bento-card p-5 sm:p-6 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-white">Séances enregistrées (sur le tableau de bord)</h2>
+            <h2 class="text-sm font-semibold text-white">Historique des séances effectuées</h2>
             <span id="saved-workouts-count" class="text-xs text-zinc-400">0 séance</span>
           </div>
-          <div id="saved-workouts-list" class="space-y-2.5"></div>
+          <p class="text-[11px] text-zinc-500">Clique sur « Charger » pour reprendre une séance passée et ajuster un exo, une charge ou des reps.</p>
+          <div id="saved-workouts-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
 
       </section>
@@ -164,8 +242,20 @@
 
   <script>
     const STORAGE_KEY = 'kaizen_personal_dashboard_v3';
+    const DAYS_WEEK = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
     const EXERCISE_CATALOG = [
+      // DOS (9 exos dont pull down machine)
+      { name: 'Pull down machine (tirage vertical machine)', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 55, defaultReps: 12 },
+      { name: 'Tirage vertical poulie haute', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 55, defaultReps: 12 },
+      { name: 'Tractions pronation / supination', cat: 'Dos', type: 'strength', metBase: 5.5, defaultWeight: 0, defaultReps: 8 },
+      { name: 'Rowing barre buste penché', cat: 'Dos', type: 'strength', metBase: 5.2, defaultWeight: 50, defaultReps: 10 },
+      { name: 'Rowing haltère unilatéral sur banc', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 24, defaultReps: 12 },
+      { name: 'Tirage horizontal poulie basse', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 50, defaultReps: 12 },
+      { name: 'Rowing machine / T-Bar', cat: 'Dos', type: 'strength', metBase: 5.0, defaultWeight: 45, defaultReps: 12 },
+      { name: 'Pull-over poulie haute / haltère', cat: 'Dos', type: 'strength', metBase: 4.2, defaultWeight: 22, defaultReps: 15 },
+      { name: 'Extension lombaires / Banc à lombaires', cat: 'Dos', type: 'strength', metBase: 4.0, defaultWeight: 10, defaultReps: 15 },
+
       // PECS (7 exos)
       { name: 'Développé couché barre', cat: 'Pecs', type: 'strength', metBase: 5.0, defaultWeight: 60, defaultReps: 10 },
       { name: 'Développé incliné barre / smith', cat: 'Pecs', type: 'strength', metBase: 5.0, defaultWeight: 50, defaultReps: 10 },
@@ -175,22 +265,14 @@
       { name: 'Dips pectoraux (buste penché)', cat: 'Pecs', type: 'strength', metBase: 5.5, defaultWeight: 0, defaultReps: 12 },
       { name: 'Chest press machine convergente', cat: 'Pecs', type: 'strength', metBase: 4.8, defaultWeight: 55, defaultReps: 12 },
 
-      // DOS (7 exos)
-      { name: 'Tractions pronation / supination', cat: 'Dos', type: 'strength', metBase: 5.5, defaultWeight: 0, defaultReps: 8 },
-      { name: 'Tirage vertical poulie haute', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 55, defaultReps: 12 },
-      { name: 'Rowing barre buste penché', cat: 'Dos', type: 'strength', metBase: 5.2, defaultWeight: 50, defaultReps: 10 },
-      { name: 'Rowing haltère unilatéral sur banc', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 24, defaultReps: 12 },
-      { name: 'Tirage horizontal poulie basse', cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 50, defaultReps: 12 },
-      { name: 'Rowing machine / T-Bar', cat: 'Dos', type: 'strength', metBase: 5.0, defaultWeight: 45, defaultReps: 12 },
-      { name: 'Pull-over poulie haute / haltère', cat: 'Dos', type: 'strength', metBase: 4.2, defaultWeight: 22, defaultReps: 15 },
-
-      // JAMBES (7 exos)
+      // JAMBES (8 exos)
       { name: 'Squat barre libre / guidée', cat: 'Jambes', type: 'strength', metBase: 6.0, defaultWeight: 80, defaultReps: 10 },
       { name: 'Presse à cuisses inclinée / horizontale', cat: 'Jambes', type: 'strength', metBase: 5.5, defaultWeight: 120, defaultReps: 12 },
       { name: 'Leg extension machine', cat: 'Jambes', type: 'strength', metBase: 4.5, defaultWeight: 45, defaultReps: 15 },
       { name: 'Leg curl allongé / assis', cat: 'Jambes', type: 'strength', metBase: 4.5, defaultWeight: 40, defaultReps: 15 },
       { name: 'Soulevé de terre jambes tendues / roumain', cat: 'Jambes', type: 'strength', metBase: 5.5, defaultWeight: 60, defaultReps: 10 },
       { name: 'Fentes marchées ou statiques (haltères)', cat: 'Jambes', type: 'strength', metBase: 5.5, defaultWeight: 16, defaultReps: 12 },
+      { name: 'Hip thrust / Fessiers machine', cat: 'Jambes', type: 'strength', metBase: 5.2, defaultWeight: 70, defaultReps: 12 },
       { name: 'Mollets debout / assis machine', cat: 'Jambes', type: 'strength', metBase: 4.0, defaultWeight: 50, defaultReps: 15 },
 
       // ÉPAULES (6 exos)
@@ -221,7 +303,7 @@
       { name: 'Crunch poulie haute (corde)', cat: 'Abdos', type: 'strength', metBase: 4.0, defaultWeight: 25, defaultReps: 15 },
       { name: 'Crunch machine / au sol', cat: 'Abdos', type: 'strength', metBase: 3.8, defaultWeight: 0, defaultReps: 20 },
       { name: 'Relevé de jambes suspendu / chaise romaine', cat: 'Abdos', type: 'strength', metBase: 4.5, defaultWeight: 0, defaultReps: 12 },
-      { name: 'Gainage planche (durée en sec ou min)', cat: 'Abdos', type: 'strength', metBase: 3.5, defaultWeight: 0, defaultReps: 1 },
+      { name: 'Gainage planche (minutes)', cat: 'Abdos', type: 'strength', metBase: 3.5, defaultWeight: 0, defaultReps: 2 },
       { name: 'Ab wheel / Roue abdominale', cat: 'Abdos', type: 'strength', metBase: 4.5, defaultWeight: 0, defaultReps: 10 },
       { name: 'Russian twist / Rotation obliques poulie', cat: 'Abdos', type: 'strength', metBase: 4.0, defaultWeight: 15, defaultReps: 20 },
 
@@ -244,10 +326,39 @@
         const parsed = raw ? JSON.parse(raw) : {};
         if (!Array.isArray(parsed.workouts)) parsed.workouts = [];
         if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
-        if (!parsed.weight) parsed.weight = { current: 72.4 };
+        if (!parsed.weight) parsed.weight = { current: 72.4, goal: 71.5, history: [73.1, 72.9, 72.8, 72.7, 72.6, 72.5, 72.4] };
+        if (!parsed.sportProfile) {
+          parsed.sportProfile = {
+            heightCm: 178,
+            age: 21,
+            activityFactor: 1.55,
+            weightLogs: [
+              { id: 'wl1', date: '01/12/2026', kg: 73.1 },
+              { id: 'wl2', date: '08/12/2026', kg: 72.7 },
+              { id: 'wl3', date: new Date().toLocaleDateString('fr-FR'), kg: parsed.weight.current || 72.4 }
+            ]
+          };
+        }
+        if (!Array.isArray(parsed.weekSchedule) || parsed.weekSchedule.length !== 7) {
+          parsed.weekSchedule = [
+            { day: 'Lun', title: 'Dos & Biceps', done: false, exercises: [] },
+            { day: 'Mar', title: 'Pecs & Triceps', done: false, exercises: [] },
+            { day: 'Mer', title: 'Tapis incliné + Abdos', done: false, exercises: [] },
+            { day: 'Jeu', title: 'Jambes & Épaules', done: false, exercises: [] },
+            { day: 'Ven', title: 'Rappel Haut + Cardio', done: false, exercises: [] },
+            { day: 'Sam', title: 'Libre / Tapis', done: false, exercises: [] },
+            { day: 'Dim', title: 'Récupération active', done: false, exercises: [] }
+          ];
+        }
         return parsed;
       } catch (e) {
-        return { workouts: [], tasks: [], weight: { current: 72.4 } };
+        return {
+          workouts: [],
+          tasks: [],
+          weight: { current: 72.4, goal: 71.5, history: [72.4] },
+          sportProfile: { heightCm: 178, age: 21, activityFactor: 1.55, weightLogs: [{ id: 'wl0', date: new Date().toLocaleDateString('fr-FR'), kg: 72.4 }] },
+          weekSchedule: DAYS_WEEK.map(day => ({ day, title: 'Séance libre', done: false, exercises: [] }))
+        };
       }
     }
 
@@ -264,17 +375,167 @@
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 200); }, 2500);
     }
 
+    // ==================== PROFIL, IMC, POIDS & DÉPENSE QUOTIDIENNE ====================
+    function initProfileInputs() {
+      document.getElementById('prof-height').value = dashState.sportProfile.heightCm || 178;
+      document.getElementById('prof-weight').value = dashState.weight.current || 72.4;
+      document.getElementById('prof-age').value = dashState.sportProfile.age || 21;
+      document.getElementById('prof-activity').value = String(dashState.sportProfile.activityFactor || 1.55);
+      updateProfileMetrics();
+      renderWeightLogs();
+    }
+
+    function updateProfileMetrics() {
+      const hCm = Math.max(100, parseFloat(document.getElementById('prof-height').value) || 178);
+      const wKg = Math.max(30, parseFloat(document.getElementById('prof-weight').value) || 72.4);
+      const age = Math.max(12, parseInt(document.getElementById('prof-age').value, 10) || 21);
+      const act = parseFloat(document.getElementById('prof-activity').value) || 1.55;
+
+      dashState.sportProfile.heightCm = hCm;
+      dashState.sportProfile.age = age;
+      dashState.sportProfile.activityFactor = act;
+      dashState.weight.current = wKg;
+
+      const hM = hCm / 100;
+      const imc = wKg / (hM * hM);
+      let imcStatus = 'Corpulence normale';
+      if (imc < 18.5) imcStatus = 'Insuffisance pondérale';
+      else if (imc >= 25 && imc < 30) imcStatus = 'Surpoids léger';
+      else if (imc >= 30) imcStatus = 'Obésité';
+
+      // Formule Mifflin-St Jeor (base homme) + activité + calories séance actuelle
+      const bmr = Math.round((10 * wKg) + (6.25 * hCm) - (5 * age) + 5);
+      const maintenance = Math.round(bmr * act);
+      const sessionKcal = activeExercises.reduce((sum, ex) => sum + estimateExerciseKcal(ex), 0);
+      const totalDayKcal = maintenance + sessionKcal;
+
+      document.getElementById('bmi-badge').textContent = `IMC : ${imc.toFixed(1)} (${imcStatus})`;
+      document.getElementById('tdee-badge').textContent = `Dépense jour : ${totalDayKcal} kcal`;
+      document.getElementById('energy-breakdown').innerHTML =
+        `Métabolisme repos : <strong class="text-white">${bmr} kcal</strong> · Entretien hors sport : <strong class="text-white">${maintenance} kcal</strong> · Séance : <strong class="text-sky-400">+${sessionKcal} kcal</strong>`;
+
+      saveDashboardState();
+      calculateTapis();
+    }
+
+    function logWeightEntry() {
+      const wKg = parseFloat(document.getElementById('prof-weight').value);
+      if (isNaN(wKg) || wKg <= 0) return;
+
+      dashState.weight.current = wKg;
+      dashState.weight.history.push(wKg);
+      if (dashState.weight.history.length > 7) dashState.weight.history.shift();
+
+      dashState.sportProfile.weightLogs.unshift({
+        id: 'wl_' + Date.now(),
+        date: new Date().toLocaleDateString('fr-FR'),
+        kg: wKg
+      });
+
+      saveDashboardState();
+      updateProfileMetrics();
+      renderWeightLogs();
+      showToast(`Poids ${wKg.toFixed(1)} kg ajouté à l'historique`);
+    }
+
+    function editWeightLogItem(id, newVal) {
+      const val = parseFloat(newVal);
+      if (isNaN(val) || val <= 0) return;
+      const item = dashState.sportProfile.weightLogs.find(x => x.id === id);
+      if (!item) return;
+      item.kg = val;
+      if (dashState.sportProfile.weightLogs[0].id === id) {
+        dashState.weight.current = val;
+        document.getElementById('prof-weight').value = val;
+      }
+      saveDashboardState();
+      updateProfileMetrics();
+      showToast('Pesée modifiée');
+    }
+
+    function renderWeightLogs() {
+      const list = document.getElementById('weight-log-list');
+      const logs = dashState.sportProfile.weightLogs || [];
+      list.innerHTML = logs.map(item => `
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#121217] border border-[#22222A] text-xs">
+          <span class="text-zinc-400">${escapeHtml(item.date)}</span>
+          <div class="flex items-center gap-1.5">
+            <input type="number" step="0.1" value="${item.kg}" onchange="editWeightLogItem('${item.id}', this.value)" class="w-20 bg-[#0A0A0D] border border-[#2B2B36] rounded-lg px-2 py-1 text-right font-semibold text-white">
+            <span class="text-zinc-500">kg</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== PLANNING DE LA SEMAINE ====================
+    function renderWeekPlanner() {
+      const grid = document.getElementById('week-planner-grid');
+      grid.innerHTML = dashState.weekSchedule.map((slot, idx) => `
+        <div class="p-3.5 rounded-2xl border transition flex flex-col justify-between gap-2.5 ${slot.done ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-[#0C0C0F] border-[#22222A]'}">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">${slot.day}</span>
+              <input type="checkbox" ${slot.done ? 'checked' : ''} onchange="toggleWeekSlotDone(${idx})" class="w-4 h-4 rounded accent-emerald-400 cursor-pointer">
+            </div>
+            <input type="text" value="${escapeHtml(slot.title)}" onchange="updateWeekSlotTitle(${idx}, this.value)" class="mt-2 w-full bg-transparent text-xs text-zinc-300 focus:bg-[#14141A] focus:text-white rounded px-1 py-0.5 border border-transparent focus:border-[#2E2E3A]">
+          </div>
+          <button type="button" onclick="loadWeekSlot(${idx})" class="w-full py-1.5 rounded-xl bg-[#17171D] hover:bg-[#22222B] text-[11px] font-medium text-zinc-200 transition">
+            Charger / Éditer
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleWeekSlotDone(idx) {
+      dashState.weekSchedule[idx].done = !dashState.weekSchedule[idx].done;
+      saveDashboardState();
+      renderWeekPlanner();
+      showToast(`${dashState.weekSchedule[idx].day} : ${dashState.weekSchedule[idx].done ? 'séance cochée ✓' : 'non cochée'}`);
+    }
+
+    function updateWeekSlotTitle(idx, val) {
+      dashState.weekSchedule[idx].title = val.trim() || 'Séance libre';
+      saveDashboardState();
+    }
+
+    function saveAsWeeklyTemplate() {
+      const title = document.getElementById('workout-title').value.trim() || 'Séance';
+      const dayChoice = prompt('Sur quel jour enregistrer ce modèle ? (Lun, Mar, Mer, Jeu, Ven, Sam, Dim)', 'Lun');
+      if (!dayChoice) return;
+      const idx = dashState.weekSchedule.findIndex(d => d.day.toLowerCase() === dayChoice.trim().slice(0, 3).toLowerCase());
+      if (idx < 0) {
+        showToast('Jour non reconnu (utilise Lun, Mar, Mer, Jeu, Ven, Sam ou Dim)');
+        return;
+      }
+      dashState.weekSchedule[idx].title = title;
+      dashState.weekSchedule[idx].exercises = JSON.parse(JSON.stringify(activeExercises));
+      saveDashboardState();
+      renderWeekPlanner();
+      showToast(`Modèle enregistré sur ${dashState.weekSchedule[idx].day}`);
+    }
+
+    function loadWeekSlot(idx) {
+      const slot = dashState.weekSchedule[idx];
+      document.getElementById('workout-title').value = slot.title;
+      if (Array.isArray(slot.exercises) && slot.exercises.length > 0) {
+        activeExercises = JSON.parse(JSON.stringify(slot.exercises));
+        renderExercises();
+      }
+      showToast(`Séance du ${slot.day} chargée`);
+    }
+
+    // ==================== CATALOGUE & SÉRIES ====================
     function populateExerciseCatalog() {
       const cat = document.getElementById('exo-category').value;
       const sel = document.getElementById('exo-select');
       const list = EXERCISE_CATALOG.filter(x => cat === 'ALL' || x.cat === cat);
       document.getElementById('exo-total-count').textContent = list.length;
-      sel.innerHTML = list.map(x => `<option value="${escapeHtml(x.name)}">${escapeHtml(x.name)} — ${escapeHtml(x.cat)}</option>`).join('');
+      sel.innerHTML = list.map(x => `<option value="${escapeHtml(x.name)}">${escapeHtml(x.name)} (${escapeHtml(x.cat)})</option>`).join('');
     }
 
     function addExerciseBlock(preset = null) {
       const name = preset ? preset.name : document.getElementById('exo-select').value;
-      const meta = EXERCISE_CATALOG.find(x => x.name === name) || { name, cat: 'Pecs', type: 'strength', metBase: 4.5, defaultWeight: 20, defaultReps: 10 };
+      const meta = EXERCISE_CATALOG.find(x => x.name === name) || { name, cat: 'Dos', type: 'strength', metBase: 4.8, defaultWeight: 30, defaultReps: 12 };
 
       activeExercises.push({
         uid: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -282,6 +543,7 @@
         cat: meta.cat,
         type: meta.type,
         metBase: meta.metBase,
+        done: false,
         sets: preset && preset.sets ? preset.sets : [
           { weight: meta.defaultWeight, reps: meta.defaultReps },
           { weight: meta.defaultWeight, reps: meta.defaultReps },
@@ -289,6 +551,25 @@
         ]
       });
 
+      renderExercises();
+    }
+
+    function replaceExerciseBlock(uid, newName) {
+      const ex = activeExercises.find(e => e.uid === uid);
+      const meta = EXERCISE_CATALOG.find(x => x.name === newName);
+      if (!ex || !meta) return;
+      ex.name = meta.name;
+      ex.cat = meta.cat;
+      ex.type = meta.type;
+      ex.metBase = meta.metBase;
+      renderExercises();
+      showToast(`Exercice remplacé par ${meta.name}`);
+    }
+
+    function toggleExerciseDone(uid) {
+      const ex = activeExercises.find(e => e.uid === uid);
+      if (!ex) return;
+      ex.done = !ex.done;
       renderExercises();
     }
 
@@ -312,6 +593,7 @@
       if (!ex || !ex.sets[setIdx]) return;
       ex.sets[setIdx][field] = parseFloat(val) || 0;
       updateSessionKcalDisplay();
+      updateProfileMetrics();
     }
 
     function removeExerciseBlock(uid) {
@@ -329,26 +611,32 @@
 
     function updateSessionKcalDisplay() {
       const total = activeExercises.reduce((sum, ex) => sum + estimateExerciseKcal(ex), 0);
-      document.getElementById('total-session-stats').textContent = `${total} kcal estimées`;
+      document.getElementById('total-session-stats').textContent = `${total} kcal séance`;
     }
 
     function renderExercises() {
       const container = document.getElementById('exercises-container');
       updateSessionKcalDisplay();
+      if (document.getElementById('prof-height')) updateProfileMetrics();
 
       if (activeExercises.length === 0) {
-        container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6 rounded-2xl bg-[#0C0C0F] border border-dashed border-[#24242C]">Ajoute un exercice ou intègre ta session tapis de course pour remplir tes séries.</p>`;
+        container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6 rounded-2xl bg-[#0C0C0F] border border-dashed border-[#24242C]">Ajoute un exercice ou intègre le tapis de course pour remplir tes séries.</p>`;
         return;
       }
+
+      const allOptionsHtml = EXERCISE_CATALOG.map(x => `<option value="${escapeHtml(x.name)}">${escapeHtml(x.name)} (${escapeHtml(x.cat)})</option>`).join('');
 
       container.innerHTML = activeExercises.map(ex => {
         const isCardio = ex.type === 'cardio';
         return `
-          <div class="p-4 rounded-2xl bg-[#0C0C0F] border border-[#23232B] space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="text-[10px] uppercase tracking-wider text-sky-400 font-semibold">${escapeHtml(ex.cat)}</span>
-                <h3 class="text-sm font-semibold text-white">${escapeHtml(ex.name)}</h3>
+          <div class="p-4 rounded-2xl border space-y-3 transition ${ex.done ? 'bg-emerald-950/15 border-emerald-500/30' : 'bg-[#0C0C0F] border-[#23232B]'}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" ${ex.done ? 'checked' : ''} onchange="toggleExerciseDone('${ex.uid}')" class="w-4 h-4 rounded accent-emerald-400 cursor-pointer" title="Cocher l'exercice effectué">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-sky-400 font-semibold">${escapeHtml(ex.cat)}</span>
+                  <h3 class="text-sm font-semibold ${ex.done ? 'line-through text-zinc-400' : 'text-white'}">${escapeHtml(ex.name)}</h3>
+                </div>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-xs text-zinc-400">≈ ${estimateExerciseKcal(ex)} kcal</span>
@@ -356,10 +644,18 @@
               </div>
             </div>
 
+            <!-- Remplacement rapide d'exercice -->
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="text-zinc-500 shrink-0">Remplacer exo :</span>
+              <select onchange="replaceExerciseBlock('${ex.uid}', this.value)" class="flex-1 bg-[#131319] border border-[#262630] rounded-lg px-2 py-1 text-xs text-zinc-300">
+                ${allOptionsHtml.replace(`value="${escapeHtml(ex.name)}"`, `value="${escapeHtml(ex.name)}" selected`)}
+              </select>
+            </div>
+
             <div class="space-y-2">
               <div class="grid grid-cols-12 gap-2 text-[10px] uppercase tracking-wider text-zinc-500 px-1">
                 <span class="col-span-2">Série</span>
-                <span class="col-span-4">${isCardio ? 'Niveau / Pente' : 'Poids (kg)'}</span>
+                <span class="col-span-4">${isCardio ? 'Pente / Niveau' : 'Poids (kg)'}</span>
                 <span class="col-span-4">${isCardio ? 'Durée (min)' : 'Répétitions'}</span>
                 <span class="col-span-2 text-right">Action</span>
               </div>
@@ -388,7 +684,7 @@
       }).join('');
     }
 
-    // ==================== CALCULATEUR TAPIS DE COURSE ====================
+    // ==================== TAPIS DE COURSE ====================
     function calculateTapis() {
       const speedKmh = Math.max(0.5, parseFloat(document.getElementById('tapis-speed').value) || 0);
       const inclinePct = Math.max(0, parseFloat(document.getElementById('tapis-incline').value) || 0);
@@ -399,7 +695,6 @@
 
       const speedMMin = (speedKmh * 1000) / 60;
       const grade = inclinePct / 100;
-
       const vo2 = speedKmh < 8
         ? (0.1 * speedMMin) + (1.8 * speedMMin * grade) + 3.5
         : (0.2 * speedMMin) + (0.9 * speedMMin * grade) + 3.5;
@@ -421,13 +716,14 @@
         cat: 'Cardio salle',
         type: 'cardio',
         metBase: 7.5,
+        done: false,
         sets: [{ weight: res.inclinePct, reps: res.mins }]
       });
       renderExercises();
       showToast(`Tapis ajouté (${res.kcal} kcal)`);
     }
 
-    // ==================== SYNCHRONISATION AVEC LE TABLEAU DE BORD ====================
+    // ==================== HISTORIQUE & SYNCHRO TABLEAU DE BORD ====================
     function saveAndSyncWorkout() {
       const title = document.getElementById('workout-title').value.trim() || 'Séance de sport';
       const time = document.getElementById('workout-time').value || '18:30';
@@ -460,14 +756,26 @@
 
       saveDashboardState();
       renderSavedWorkouts();
-      showToast('Séance enregistrée et synchronisée avec le tableau de bord !');
+      showToast('Séance enregistrée dans l’historique et envoyée au tableau de bord !');
+    }
+
+    function loadWorkoutFromHistory(id) {
+      const w = dashState.workouts.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('workout-title').value = w.title;
+      document.getElementById('workout-time').value = w.time || '18:30';
+      activeExercises = Array.isArray(w.exercises)
+        ? w.exercises.map(ex => ({ ...ex, uid: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), done: false }))
+        : [];
+      renderExercises();
+      showToast(`Séance « ${w.title} » chargée pour ajustement`);
     }
 
     function deleteSavedWorkout(id) {
       dashState.workouts = dashState.workouts.filter(w => w.id !== id);
       saveDashboardState();
       renderSavedWorkouts();
-      showToast('Séance supprimée');
+      showToast('Séance supprimée de l’historique');
     }
 
     function renderSavedWorkouts() {
@@ -477,17 +785,20 @@
       countEl.textContent = `${workouts.length} séance${workouts.length > 1 ? 's' : ''}`;
 
       if (workouts.length === 0) {
-        list.innerHTML = `<p class="text-xs text-zinc-500">Aucune séance enregistrée pour l'instant.</p>`;
+        list.innerHTML = `<p class="text-xs text-zinc-500">Aucune séance effectuée enregistrée pour l'instant.</p>`;
         return;
       }
 
       list.innerHTML = workouts.map(w => `
-        <div class="p-3.5 rounded-xl bg-[#0C0C0F] border border-[#222228] flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold text-white">${escapeHtml(w.title)}</p>
+        <div class="p-3.5 rounded-xl bg-[#0C0C0F] border border-[#222228] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-white truncate">${escapeHtml(w.title)}</p>
             <p class="text-[11px] text-zinc-400 mt-0.5">${w.date} · ${w.time} · ${w.setsCount || 0} séries · <strong class="text-sky-300">${w.kcal} kcal</strong></p>
           </div>
-          <button onclick="deleteSavedWorkout('${w.id}')" class="text-xs text-zinc-500 hover:text-rose-400 px-2">✕</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="loadWorkoutFromHistory('${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#18181F] hover:bg-[#22222C] text-[11px] font-medium text-sky-300">Charger</button>
+            <button type="button" onclick="deleteSavedWorkout('${w.id}')" class="text-xs text-zinc-500 hover:text-rose-400 px-1.5">✕</button>
+          </div>
         </div>
       `).join('');
     }
@@ -498,7 +809,10 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       populateExerciseCatalog();
+      addExerciseBlock(EXERCISE_CATALOG.find(x => x.name.includes('Pull down machine')));
       addExerciseBlock(EXERCISE_CATALOG.find(x => x.name === 'Développé couché barre'));
+      initProfileInputs();
+      renderWeekPlanner();
       calculateTapis();
       renderSavedWorkouts();
     });
