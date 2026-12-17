@@ -14,12 +14,40 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   let saveTimer = null;
 
-  // 1. Connexion simple (à appeler via un petit formulaire email/mot de passe)
-  async function loginCloud(email, password) {
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return alert('Erreur de connexion : ' + error.message);
-    await pullDashboardFromCloud();
-  }
+ <!-- Portail de connexion à placer avant le contenu principal -->
+<div id="login-gate" class="min-h-screen flex items-center justify-center p-4 bg-[#09090B]">
+  <form id="auth-login-form" class="w-full max-w-sm p-6 rounded-2xl bg-[#121215] border border-[#222226] space-y-4">
+    <div>
+      <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Accès privé</p>
+      <h1 class="text-lg font-bold text-white mt-0.5">Connexion au tableau de bord</h1>
+    </div>
+
+    <div class="space-y-1">
+      <label for="auth-email" class="block text-xs text-zinc-400">E-mail</label>
+      <input id="auth-email" type="email" required autocomplete="email"
+        class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs text-white"
+        placeholder="toi@exemple.com" />
+    </div>
+
+    <div class="space-y-1">
+      <label for="auth-password" class="block text-xs text-zinc-400">Mot de passe</label>
+      <input id="auth-password" type="password" required autocomplete="current-password"
+        class="w-full bg-[#0C0C0F] border border-[#282832] rounded-xl px-3 py-2 text-xs text-white"
+        placeholder="••••••••" />
+    </div>
+
+    <p id="auth-error" class="hidden text-xs text-rose-400"></p>
+
+    <button type="submit" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition">
+      Se connecter
+    </button>
+  </form>
+</div>
+
+<!-- Contenu principal masqué tant que non connecté -->
+<div id="app-content" class="hidden">
+  <!-- ... ton interface existante ... -->
+</div>
 
   // 2. Lecture depuis Supabase -> mise à jour du localStorage
   async function pullDashboardFromCloud() {
