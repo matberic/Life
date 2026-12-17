@@ -901,5 +901,46 @@
       renderSavedWorkouts();
     });
   </script>
+     <script>
+  async function syncAuthGate() {
+  const { data: { user } } = await sb.auth.getUser();
+  const gate = document.getElementById('login-gate');
+  const app = document.getElementById('app-content');
+
+  if (user) {
+    gate?.classList.add('hidden');
+    app?.classList.remove('hidden');
+    await pullDashboardFromCloud();
+  } else {
+    app?.classList.add('hidden');
+    gate?.classList.remove('hidden');
+  }
+}
+
+document.getElementById('auth-login-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById('auth-error');
+  errEl?.classList.add('hidden');
+
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    if (errEl) {
+      errEl.textContent = 'Identifiants invalides ou erreur : ' + error.message;
+      errEl.classList.remove('hidden');
+    }
+    return;
+  }
+  await syncAuthGate();
+});
+
+sb.auth.onAuthStateChange(() => {
+  syncAuthGate();
+});
+
+window.addEventListener('DOMContentLoaded', syncAuthGate);
+      </script>
 </body>
 </html>
