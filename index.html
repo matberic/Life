@@ -2297,6 +2297,8 @@
       fetchWeatherLive();
     });
   </script>
+
+   <script>
   async function syncAuthGate() {
   const { data: { user } } = await sb.auth.getUser();
   const gate = document.getElementById('login-gate');
@@ -2336,5 +2338,6 @@ sb.auth.onAuthStateChange(() => {
 });
 
 window.addEventListener('DOMContentLoaded', syncAuthGate);
+      </script>
 </body>
 </html>
