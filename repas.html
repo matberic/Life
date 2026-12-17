@@ -7,58 +7,58 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-  const SUPABASE_URL = 'https://TON-PROJET.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_wIemZJmDBbcYxu-tck_vhA_285lxrsJ';
-  const CLOUD_STORAGE_KEY = 'kaizen_personal_dashboard_v3';
+    const SUPABASE_URL = 'https://TON-PROJET.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_wIemZJmDBbcYxu-tck_vhA_285lxrsJ';
+    const CLOUD_STORAGE_KEY = 'kaizen_personal_dashboard_v3';
 
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  let saveTimer = null;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let saveTimer = null;
 
-  // 1. Connexion simple (à appeler via un petit formulaire email/mot de passe)
-  async function loginCloud(email, password) {
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return alert('Erreur de connexion : ' + error.message);
-    await pullDashboardFromCloud();
-  }
-
-  // 2. Lecture depuis Supabase -> mise à jour du localStorage
-  async function pullDashboardFromCloud() {
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return;
-
-    const { data, error } = await sb
-      .from('user_dashboards')
-      .select('data')
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    if (!error && data?.data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data.data));
-      if (typeof renderDashboardCalorieBalanceAndHistory === 'function') {
-        renderDashboardCalorieBalanceAndHistory();
-      }
+    // 1. Connexion simple (à appeler via un petit formulaire email/mot de passe)
+    async function loginCloud(email, password) {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert('Erreur de connexion : ' + error.message);
+      await pullDashboardFromCloud();
     }
-  }
 
-  // 3. Écriture vers Supabase (à appeler après chaque modification locale)
-  function pushDashboardToCloud() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(async () => {
+    // 2. Lecture depuis Supabase -> mise à jour du localStorage
+    async function pullDashboardFromCloud() {
       const { data: { user } } = await sb.auth.getUser();
       if (!user) return;
 
-      const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      await sb.from('user_dashboards').upsert({
-        user_id: user.id,
-        data: payload,
-        updated_at: new Date().toISOString()
-      });
-    }, 800);
-  }
+      const { data, error } = await sb
+        .from('user_dashboards')
+        .select('data')
+        .eq('user_id', user.id)
+        .maybeSingle();
 
-  // Synchronisation automatique au chargement de la page
-  window.addEventListener('DOMContentLoaded', pullDashboardFromCloud);
-</script>
+      if (!error && data?.data) {
+        localStorage.setItem(CLOUD_STORAGE_KEY, JSON.stringify(data.data));
+        if (typeof renderDashboardCalorieBalanceAndHistory === 'function') {
+          renderDashboardCalorieBalanceAndHistory();
+        }
+      }
+    }
+
+    // 3. Écriture vers Supabase (à appeler après chaque modification locale)
+    function pushDashboardToCloud() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const { data: { user } } = await sb.auth.getUser();
+        if (!user) return;
+
+        const payload = JSON.parse(localStorage.getItem(CLOUD_STORAGE_KEY) || '{}');
+        await sb.from('user_dashboards').upsert({
+          user_id: user.id,
+          data: payload,
+          updated_at: new Date().toISOString()
+        });
+      }, 800);
+    }
+
+    // Synchronisation automatique au chargement de la page
+    window.addEventListener('DOMContentLoaded', pullDashboardFromCloud);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -152,8 +152,83 @@
             </div>
           </div>
 
-          <!-- SÉLECTEUR D'ALIMENTS -->
+          <!-- SÉLECTEUR D'ALIMENTS + AJOUT MANUEL (100G ET/OU PORTION) -->
           <div class="p-4 rounded-2xl bg-[#0C0C0F] border border-[#222228] space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-white">Catalogue d'aliments</span>
+              <button type="button" onclick="toggleManualFoodForm()" class="px-3 py-1 rounded-xl bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/40 text-[11px] font-semibold text-sky-300 transition">
+                + Ajouter un aliment manuellement
+              </button>
+            </div>
+
+            <!-- FORMULAIRE AJOUT ALIMENT MANUEL (100g + portion en g) -->
+            <div id="manual-food-form" class="hidden p-3.5 rounded-2xl bg-[#13131A] border border-sky-400/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold text-sky-300">Nouvel aliment personnalisé</p>
+                <button type="button" onclick="toggleManualFoodForm()" class="text-[11px] text-zinc-400 hover:text-white">Fermer ✕</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] text-zinc-400 mb-1">Nom de l'aliment *</label>
+                  <input type="text" id="mf-name" placeholder="Ex: Pain protéiné, Gâteau maison..." class="w-full bg-[#0B0B0F] border border-[#2A2A35] rounded-xl px-2.5 py-1.5 text-xs text-white">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-zinc-400 mb-1">Catégorie</label>
+                  <input type="text" id="mf-cat" value="Mes Aliments Perso" class="w-full bg-[#0B0B0F] border border-[#2A2A35] rounded-xl px-2.5 py-1.5 text-xs text-white">
+                </div>
+              </div>
+
+              <!-- Mode de saisie des macros : pour 100g OU par portion (avec poids en g) -->
+              <div class="space-y-2 pt-1 border-t border-white/5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-zinc-200">Macros renseignées pour :</span>
+                  <div class="flex items-center gap-1.5 bg-[#0B0B0F] p-1 rounded-xl border border-[#252530]">
+                    <button type="button" id="mf-basis-100g" onclick="setManualFoodBasis('100g')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-black transition">100 g</button>
+                    <button type="button" id="mf-basis-portion" onclick="setManualFoodBasis('portion')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">1 Portion (avec poids en g)</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] text-zinc-400 mb-1">Poids de 1 portion (en g) *</label>
+                    <input type="number" step="any" min="1" id="mf-portion-g" oninput="refreshManualFoodPreview()" value="100" class="w-full bg-[#0B0B0F] border border-[#2A2A35] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-white">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400 mb-1">Nom de la portion (optionnel)</label>
+                    <input type="text" id="mf-portion-label" placeholder="Ex: tranche, cookie, bol..." class="w-full bg-[#0B0B0F] border border-[#2A2A35] rounded-xl px-2.5 py-1.5 text-xs text-white">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div>
+                    <label class="block text-[10px] text-zinc-400 mb-1" id="mf-lbl-kcal">Calories (kcal / 100g) *</label>
+                    <input type="number" step="any" min="0" id="mf-kcal" oninput="refreshManualFoodPreview()" placeholder="Ex: 250" class="w-full bg-[#0B0B0F] border border-[#2A2A35] rounded-xl px-2.5 py-1.5 text-xs text-white">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400 mb-1" id="mf-lbl-p">Protéines (g / 100g)</label>
+                    <input type="number" step="any" min="0" id="mf-p" oninput="refreshManualFoodPreview()" placeholder="0" class="w-full bg-[#0B0B0F] border border-[#2A2A35] rounded-xl px-2.5 py-1.5 text-xs text-white">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400 mb-1" id="mf-lbl-g">Glucides (g / 100g)</label>
+                    <input type="number" step="any" min="0" id="mf-g" oninput="refreshManualFoodPreview()" placeholder="0" class="w-full bg-[#0B0B0F] border border-[#2A2A35] rounded-xl px-2.5 py-1.5 text-xs text-white">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400 mb-1" id="mf-lbl-l">Lipides (g / 100g)</label>
+                    <input type="number" step="any" min="0" id="mf-l" oninput="refreshManualFoodPreview()" placeholder="0" class="w-full bg-[#0B0B0F] border border-[#2A2A35] rounded-xl px-2.5 py-1.5 text-xs text-white">
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                  <p id="mf-preview" class="text-[11px] text-zinc-400">Équivalence : —</p>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="saveCustomFood(false)" class="px-3 py-1.5 rounded-xl bg-[#1E1E28] hover:bg-[#282836] text-xs font-semibold text-white transition">Enregistrer dans la base</button>
+                    <button type="button" onclick="saveCustomFood(true)" class="px-3.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-xs font-bold text-black transition">Enregistrer & ajouter au repas</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <select id="food-cat-filter" onchange="populateFoods()" class="sm:col-span-4 bg-[#141419] border border-[#292932] rounded-xl px-2.5 py-2 text-xs text-zinc-200"></select>
               <input type="text" id="food-search" oninput="populateFoods()" placeholder="Rechercher (skyr, poulet, riz, œuf, avoine...)" class="sm:col-span-8 bg-[#141419] border border-[#292932] rounded-xl px-3 py-2 text-xs text-white">
@@ -422,6 +497,7 @@
     let draftIngredients = [];
     let editingMealId = null;
     let manualOverride = { kcal: null, protein: null, carbs: null, fat: null };
+    let manualFoodBasis = '100g'; // '100g' ou 'portion'
 
     function loadState() {
       try {
@@ -488,6 +564,152 @@
       });
     }
 
+    // ==================== AJOUT MANUEL D'ALIMENT (100g & PORTION) ====================
+    function toggleManualFoodForm() {
+      const form = document.getElementById('manual-food-form');
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        refreshManualFoodPreview();
+      }
+    }
+
+    function setManualFoodBasis(basis) {
+      manualFoodBasis = basis;
+      const btn100 = document.getElementById('mf-basis-100g');
+      const btnPort = document.getElementById('mf-basis-portion');
+
+      if (basis === '100g') {
+        btn100.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-black transition';
+        btnPort.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition';
+        document.getElementById('mf-lbl-kcal').textContent = 'Calories (kcal / 100g) *';
+        document.getElementById('mf-lbl-p').textContent = 'Protéines (g / 100g)';
+        document.getElementById('mf-lbl-g').textContent = 'Glucides (g / 100g)';
+        document.getElementById('mf-lbl-l').textContent = 'Lipides (g / 100g)';
+      } else {
+        btnPort.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-black transition';
+        btn100.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition';
+        document.getElementById('mf-lbl-kcal').textContent = 'Calories (kcal / portion) *';
+        document.getElementById('mf-lbl-p').textContent = 'Protéines (g / portion)';
+        document.getElementById('mf-lbl-g').textContent = 'Glucides (g / portion)';
+        document.getElementById('mf-lbl-l').textContent = 'Lipides (g / portion)';
+      }
+      refreshManualFoodPreview();
+    }
+
+    function computeNormalizedFoodFromInputs() {
+      const name = document.getElementById('mf-name').value.trim();
+      const cat = document.getElementById('mf-cat').value.trim() || 'Mes Aliments Perso';
+      const portionGrams = parseFloat(document.getElementById('mf-portion-g').value) || 100;
+      const portionLabelRaw = document.getElementById('mf-portion-label').value.trim();
+      const labelPortion = portionLabelRaw
+        ? `${portionLabelRaw} (${Math.round(portionGrams)}g)`
+        : `portion (${Math.round(portionGrams)}g)`;
+
+      const inKcal = parseFloat(document.getElementById('mf-kcal').value) || 0;
+      const inP = parseFloat(document.getElementById('mf-p').value) || 0;
+      const inG = parseFloat(document.getElementById('mf-g').value) || 0;
+      const inL = parseFloat(document.getElementById('mf-l').value) || 0;
+
+      // Normalisation sur 100g pour un calcul précis quelle que soit la quantité choisie ensuite
+      const scaleTo100g = manualFoodBasis === 'portion'
+        ? (portionGrams > 0 ? 100 / portionGrams : 1)
+        : 1;
+
+      const kcalPer100g = Number((inKcal * scaleTo100g).toFixed(1));
+      const protPer100g = Number((inP * scaleTo100g).toFixed(1));
+      const glucPer100g = Number((inG * scaleTo100g).toFixed(1));
+      const lipPer100g = Number((inL * scaleTo100g).toFixed(1));
+
+      const kcalPerPortion = Math.round(kcalPer100g * portionGrams / 100);
+      const protPerPortion = Number((protPer100g * portionGrams / 100).toFixed(1));
+      const glucPerPortion = Number((glucPer100g * portionGrams / 100).toFixed(1));
+      const lipPerPortion = Number((lipPer100g * portionGrams / 100).toFixed(1));
+
+      return {
+        name,
+        cat,
+        portionGrams,
+        labelPortion,
+        kcalPer100g,
+        protPer100g,
+        glucPer100g,
+        lipPer100g,
+        kcalPerPortion,
+        protPerPortion,
+        glucPerPortion,
+        lipPerPortion
+      };
+    }
+
+    function refreshManualFoodPreview() {
+      const n = computeNormalizedFoodFromInputs();
+      const preview = document.getElementById('mf-preview');
+      if (manualFoodBasis === '100g') {
+        preview.textContent = `Pour 1 portion (${Math.round(n.portionGrams)}g) : ${n.kcalPerPortion} kcal · P: ${n.protPerPortion}g · G: ${n.glucPerPortion}g · L: ${n.lipPerPortion}g`;
+      } else {
+        preview.textContent = `Pour 100g : ${n.kcalPer100g} kcal · P: ${n.protPer100g}g · G: ${n.glucPer100g}g · L: ${n.lipPer100g}g`;
+      }
+    }
+
+    function saveCustomFood(andAddToDraft = false) {
+      const n = computeNormalizedFoodFromInputs();
+      const rawKcal = parseFloat(document.getElementById('mf-kcal').value);
+      if (!n.name) {
+        showToast("Entre un nom d'aliment");
+        return;
+      }
+      if (isNaN(rawKcal) || rawKcal < 0) {
+        showToast('Entre les calories de l’aliment');
+        return;
+      }
+
+      const newFood = {
+        id: 'cf_' + Date.now(),
+        nom: n.name,
+        categorie: n.cat,
+        kcal: n.kcalPer100g,
+        prot: n.protPer100g,
+        gluc: n.glucPer100g,
+        lip: n.lipPer100g,
+        uniteDefaut: manualFoodBasis === 'portion' ? 'portion' : 'g',
+        poidsPortion: n.portionGrams,
+        labelPortion: n.labelPortion
+      };
+
+      dashState.customFoods.push(newFood);
+      saveState();
+
+      // Mettre à jour les filtres et sélectionner le nouvel aliment
+      const all = getAllFoods();
+      const cats = ['ALL', ...new Set(all.map(f => f.categorie))];
+      document.getElementById('food-cat-filter').innerHTML = cats.map(c =>
+        `<option value="${escapeHtml(c)}">${c === 'ALL' ? 'Toutes catégories (' + all.length + ')' : escapeHtml(c)}</option>`
+      ).join('');
+      document.getElementById('food-cat-filter').value = 'ALL';
+      document.getElementById('food-search').value = '';
+      populateFoods();
+      document.getElementById('food-select').value = newFood.id;
+      onSelectFood();
+
+      // Réinitialiser le formulaire manuel
+      document.getElementById('mf-name').value = '';
+      document.getElementById('mf-portion-label').value = '';
+      document.getElementById('mf-kcal').value = '';
+      document.getElementById('mf-p').value = '';
+      document.getElementById('mf-g').value = '';
+      document.getElementById('mf-l').value = '';
+      refreshManualFoodPreview();
+
+      if (andAddToDraft) {
+        document.getElementById('food-qty').value = 1;
+        document.getElementById('food-unit-mode').value = 'portion';
+        onUnitModeChange(false);
+        addDraftItem();
+      }
+
+      showToast(`Aliment « ${newFood.nom} » enregistré !`);
+    }
+
     function initFoodControls() {
       const all = getAllFoods();
       const cats = ['ALL', ...new Set(all.map(f => f.categorie))];
@@ -516,8 +738,8 @@
       document.getElementById('food-unit-mode').value = food.uniteDefaut === 'portion' ? 'portion' : 'g';
       onUnitModeChange(true);
       document.getElementById('food-hint').textContent = food.labelPortion
-        ? `Portion standard : 1 ${food.labelPortion} ≈ ${Math.round((food.kcal * food.poidsPortion) / 100)} kcal`
-        : '';
+        ? `Portion standard : 1 ${food.labelPortion} ≈ ${Math.round((food.kcal * food.poidsPortion) / 100)} kcal (${food.kcal} kcal / 100g)`
+        : `${food.kcal} kcal / 100g`;
     }
 
     function onUnitModeChange(reset = false) {
