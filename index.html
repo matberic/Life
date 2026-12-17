@@ -2299,16 +2299,23 @@
   </script>
 
    <script>
-  async function syncAuthGate() {
-  const { data: { user } } = await sb.auth.getUser();
+async function syncAuthGate() {
   const gate = document.getElementById('login-gate');
   const app = document.getElementById('app-content');
 
-  if (user) {
-    gate?.classList.add('hidden');
-    app?.classList.remove('hidden');
-    await pullDashboardFromCloud();
-  } else {
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    if (user) {
+      gate?.classList.add('hidden');
+      app?.classList.remove('hidden');
+      if (typeof pullDashboardFromCloud === 'function') {
+        await pullDashboardFromCloud();
+      }
+    } else {
+      app?.classList.add('hidden');
+      gate?.classList.remove('hidden');
+    }
+  } catch (e) {
     app?.classList.add('hidden');
     gate?.classList.remove('hidden');
   }
@@ -2319,8 +2326,8 @@ document.getElementById('auth-login-form')?.addEventListener('submit', async (e)
   const errEl = document.getElementById('auth-error');
   errEl?.classList.add('hidden');
 
-  const email = document.getElementById('auth-email').value.trim();
-  const password = document.getElementById('auth-password').value;
+  const email = document.getElementById('auth-email')?.value.trim() || '';
+  const password = document.getElementById('auth-password')?.value || '';
 
   const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) {
